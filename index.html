@@ -8,81 +8,260 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.0.4/3Dmol-min.js"></script>
 <style>
 :root{
-  --bg:#f4f6f8; --card:#fff; --line:#dde3ea; --text:#243040; --muted:#6b7a8c;
-  --ctrl:#8c9aa8; --inj:#e07b39; --opt:#7b4fa8; --band:rgba(46,160,96,.10);
+  /* 면과 선 */
+  --page:#f5f6f8;
+  --surface:#ffffff;
+  --surface-sub:#fafbfc;
+  --line:#e6eaee;
+  --line-soft:#eef1f4;
+  --line-strong:#d4dbe2;
+
+  /* 글자 */
+  --text:#1d2b3a;
+  --muted:#6b7886;
+  --faint:#8d98a4;
+
+  /* 포인트 컬러 */
+  --navy:#16293f;
+  --teal:#2f7d7b;
+  --teal-2:#17504e;
+  --teal-soft:#edf4f3;
+
+  /* 그래프 곡선 색 — 아래 JS 팔레트와 같은 값을 유지한다 */
+  --ctrl:#98a4b0;
+  --inj:#c2703c;
+  --opt:#2f7d7b;
+
+  --amber-bg:#fdf7ec;
+  --amber-line:#e8dabb;
+  --amber-bar:#c4932f;
+
+  --r:6px;
 }
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:var(--bg);color:var(--text);
-     font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-size:14px;line-height:1.55}
-header{max-width:1400px;margin:0 auto 16px}
-h1{font-size:22px;margin:0 0 4px}
-.lede{color:var(--muted);font-size:13px;margin:0}
-.wrap{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:300px 1fr 300px;gap:16px;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.card h2{font-size:15px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.card h3{font-size:13px;margin:14px 0 6px;color:var(--muted)}
-.card h3:first-of-type{margin-top:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;padding:28px 24px 48px;background:var(--page);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  font-size:14px;line-height:1.62;-webkit-font-smoothing:antialiased
+}
 
-/* 슬라이더 */
-.sl{margin:0 0 12px}
-.sl .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-.sl .nm{font-size:13px;font-weight:600}
-.sl .vv{font-size:13px;font-weight:700;color:var(--opt);white-space:nowrap}
-.sl input[type=range]{width:100%;margin:4px 0 2px}
-.sl .src{font-size:11px;color:var(--muted)}
-.info{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;
-      border:1px solid var(--muted);color:var(--muted);border-radius:50%;font-size:10px;
-      cursor:help;position:relative;flex-shrink:0}
-.info:hover::after{content:attr(data-tip);position:absolute;left:18px;top:-4px;z-index:50;
-      width:210px;background:#243040;color:#fff;padding:7px 9px;border-radius:6px;
-      font-size:11px;line-height:1.45;font-weight:400;white-space:normal}
+/* ── 머리말 ── */
+header{max-width:1360px;margin:0 auto 22px}
+h1{font-size:23px;line-height:1.3;margin:0 0 6px;color:var(--navy);font-weight:700;letter-spacing:-.01em}
+.lede{color:var(--muted);font-size:13px;margin:0;max-width:95ch}
+.notice{
+  background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--navy);
+  border-radius:0 var(--r) var(--r) 0;padding:13px 16px;margin-top:16px;
+  font-size:12.5px;line-height:1.7;color:var(--muted);max-width:1360px
+}
+.notice b{color:var(--text);font-weight:600}
 
-select,button{font-family:inherit;font-size:13px}
-select{width:100%;padding:5px;border:1px solid var(--line);border-radius:6px;background:#fff}
-.btn{padding:7px 10px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
-.btn:hover{background:#eef2f6}
-.btn.on{background:var(--opt);border-color:var(--opt);color:#fff}
-.scen{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.scen .btn{flex:1;min-width:92px;text-align:center;font-size:12px;line-height:1.3}
-.scen .btn small{display:block;font-size:10px;opacity:.75;font-weight:400}
-.rowline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+/* ── 기본 레이아웃 ── */
+.wrap{max-width:1360px;margin:0 auto;display:grid;
+      grid-template-columns:296px minmax(0,1fr) 296px;gap:20px;align-items:start}
+.full{grid-column:1/-1}
 
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.card h2{
+  font-size:14px;font-weight:650;color:var(--navy);margin:0 0 14px;padding-bottom:9px;
+  border-bottom:1px solid var(--line);letter-spacing:-.005em
+}
+.card h3{
+  font-size:11.5px;font-weight:600;color:var(--faint);letter-spacing:.03em;
+  margin:20px 0 10px;padding-top:15px;border-top:1px solid var(--line-soft);
+  display:flex;align-items:center;gap:5px
+}
+.card h3:first-of-type{margin-top:0;padding-top:0;border-top:0}
+
+/* ── 슬라이더 ── */
+.sl{margin:0 0 14px}
+.sl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}
+.sl .nm{font-size:12.5px;font-weight:500;color:var(--text);display:flex;align-items:center;gap:5px}
+.sl .vv{font-size:12.5px;font-weight:650;color:var(--teal);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sl .src{font-size:10.5px;color:var(--faint);margin-top:3px;line-height:1.45}
+
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:16px;display:block;
+  background:transparent;cursor:pointer;margin:2px 0 0
+}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line-strong);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:13px;height:13px;margin-top:-5px;border-radius:50%;
+  background:#fff;border:2px solid var(--teal);transition:background .12s,box-shadow .12s
+}
+input[type=range]:hover::-webkit-slider-thumb{background:var(--teal)}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(47,125,123,.22)}
+input[type=range]::-moz-range-track{height:3px;background:var(--line-strong);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border:2px solid var(--teal);background:#fff;border-radius:50%}
+input[type=range]:hover::-moz-range-thumb{background:var(--teal)}
+input[type=range]:disabled::-webkit-slider-thumb{border-color:#bfc8d1;background:#fff}
+input[type=range]:disabled::-moz-range-thumb{border-color:#bfc8d1;background:#fff}
+
+/* ── 도움말 표시 ── */
+.info{
+  display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;
+  border:1px solid var(--line-strong);color:var(--faint);border-radius:50%;
+  font-size:9.5px;font-weight:600;line-height:1;cursor:help;position:relative;flex-shrink:0
+}
+.info:hover{border-color:var(--teal);color:var(--teal)}
+.info:hover::after{
+  content:attr(data-tip);position:absolute;left:19px;top:-6px;z-index:60;width:215px;
+  background:var(--navy);color:#fff;padding:9px 11px;border-radius:5px;
+  font-size:11px;line-height:1.55;font-weight:400;white-space:normal;letter-spacing:0
+}
+
+/* ── 입력 요소 공통 ── */
+select,button,input{font-family:inherit}
+select{
+  width:100%;height:32px;padding:0 30px 0 10px;font-size:12.5px;color:var(--text);
+  border:1px solid var(--line-strong);border-radius:5px;background-color:#fff;
+  -webkit-appearance:none;appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%236b7886' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 10px center;
+  transition:border-color .12s,box-shadow .12s
+}
+select:hover{border-color:var(--teal)}
+select:focus-visible{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(47,125,123,.18)}
+
+.btn{
+  height:32px;padding:0 12px;font-size:12.5px;color:var(--text);
+  border:1px solid var(--line-strong);background:#fff;border-radius:5px;cursor:pointer;
+  transition:background .12s,border-color .12s,color .12s
+}
+.btn:hover{background:var(--surface-sub);border-color:var(--teal)}
+.btn:active{background:#f0f3f5}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(47,125,123,.18)}
+.btn.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal-2);font-weight:600}
+.btn.on:hover{background:#e3eeed;border-color:var(--teal-2)}
+
+/* ── 시나리오 버튼 ── */
+.scen{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.scen .btn{
+  flex:1;min-width:104px;height:auto;padding:7px 11px;text-align:left;
+  font-size:11.5px;line-height:1.35;border-left-width:3px
+}
+.scen .btn small{display:block;font-size:10px;color:var(--faint);font-weight:400;margin-top:1px}
+.scen .btn.on small{color:var(--muted)}
+.rowline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+
+/* ── 그래프 ── */
 canvas.chart{width:100%!important}
-.chartbox{position:relative;height:340px}
-.chartbox.sm{height:165px}
+.chartbox{position:relative;height:330px}
+.chartbox.sm{height:170px}
 
-table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{border:1px solid var(--line);padding:5px 7px;text-align:center}
-th{background:#eef2f6;font-weight:600}
+/* ── 표 (가로 괘선만) ── */
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:center;border:0;border-bottom:1px solid var(--line-soft)}
+th{
+  background:transparent;color:var(--faint);font-weight:600;font-size:11px;
+  letter-spacing:.02em;border-bottom:1px solid var(--line-strong)
+}
+tr:last-child td{border-bottom:0}
 td.nm{text-align:left;font-weight:600}
 
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-#viewer{width:100%;height:330px;position:relative;border:1px solid var(--line);border-radius:8px;background:#fff}
-.vcap{font-size:12px;color:var(--muted);margin-top:8px}
-.flow{text-align:center;font-size:13px;margin-top:8px;padding:8px;background:#eef2f6;border-radius:6px}
+/* ── 단백질 뷰어 ── */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#viewer{
+  width:100%;height:340px;position:relative;overflow:hidden;
+  border:1px solid var(--line);border-radius:var(--r);background:var(--surface-sub)
+}
+.vcap{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.65}
+.flow{
+  margin-top:14px;padding:11px 14px;text-align:center;font-size:12.5px;color:var(--text);
+  background:var(--teal-soft);border-left:3px solid var(--teal);border-radius:0 5px 5px 0
+}
 
-details{margin-top:8px}
-summary{cursor:pointer;font-weight:600;font-size:13px;padding:4px 0}
-.refs{font-size:12px;color:var(--muted);line-height:1.7;margin:0;padding-left:18px}
-.refs li{margin-bottom:3px}
-.warn{background:#fdf4e6;border:1px solid #f0d9b0;border-radius:6px;padding:9px 11px;font-size:12px;margin-top:8px}
-.notice{background:#eaf2fb;border:1px solid #c2d8f0;border-left:4px solid #3f7fc1;border-radius:6px;
-        padding:10px 13px;font-size:12.5px;margin-top:10px;max-width:1400px}
-.interp{background:#f3eefa;border:1px solid #d9cdeb;border-radius:8px;padding:11px 14px;font-size:13px;margin-top:12px}
-.interp h4{margin:0 0 6px;font-size:13px;color:var(--opt)}
-.interp ul{margin:0;padding-left:18px}
-.interp li{margin-bottom:4px}
-.interp b{color:var(--opt)}
-.mech{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-.mech>div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12.5px}
-.mech .on{border-color:var(--opt);background:#f7f3fc}
-.mech h4{margin:0 0 5px;font-size:13px}
-.mech .chip{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:9px;margin-left:5px;vertical-align:middle}
-.chip-use{background:var(--opt);color:#fff}
-.chip-alt{background:#e3e8ee;color:#51606f}
-@media(max-width:700px){.mech{grid-template-columns:1fr}}
-.full{grid-column:1/-1}
-@media(max-width:1200px){.wrap{grid-template-columns:1fr}}
+/* ── 메커니즘 비교 ── */
+.mech{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.mech>div{
+  border:1px solid var(--line);border-top:2px solid var(--line-strong);
+  border-radius:0 0 var(--r) var(--r);padding:14px 16px;
+  font-size:12.5px;line-height:1.7;color:var(--muted)
+}
+.mech>div.on{border-top-color:var(--teal);background:var(--surface-sub)}
+.mech h4{margin:0 0 8px;font-size:13px;color:var(--navy);font-weight:650}
+.mech b{color:var(--text);font-weight:600}
+.mech small{display:inline-block;margin-top:7px;font-size:10.5px;line-height:1.5}
+.chip{
+  display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;
+  border-radius:3px;margin-left:6px;vertical-align:1px
+}
+.chip-use{background:var(--teal);color:#fff}
+.chip-alt{background:#eceff2;color:var(--muted)}
+
+/* ── 접이식 문서 ── */
+details{margin-top:0;border-top:1px solid var(--line-soft)}
+details:first-of-type{border-top:0}
+summary{
+  cursor:pointer;font-weight:600;font-size:12.5px;color:var(--navy);padding:11px 0;
+  list-style:none;display:flex;align-items:center;gap:8px
+}
+summary::-webkit-details-marker{display:none}
+summary::before{
+  content:'';width:5px;height:5px;flex-shrink:0;margin-left:2px;
+  border-right:1.5px solid var(--faint);border-bottom:1.5px solid var(--faint);
+  transform:rotate(-45deg);transition:transform .15s
+}
+details[open]>summary::before{transform:rotate(45deg)}
+summary:hover{color:var(--teal)}
+details>*:last-child{margin-bottom:16px}
+
+.refs{font-size:11.5px;color:var(--muted);line-height:1.75;margin:0;padding-left:18px}
+.refs li{margin-bottom:5px}
+.refs b{color:var(--text);font-weight:600}
+
+/* ── 안내 블록 ── */
+.warn{
+  background:var(--amber-bg);border:1px solid var(--amber-line);border-left:3px solid var(--amber-bar);
+  border-radius:0 5px 5px 0;padding:11px 14px;margin-top:14px;
+  font-size:11.5px;line-height:1.7;color:var(--muted)
+}
+.warn b{color:var(--text);font-weight:600}
+.interp{
+  background:var(--surface-sub);border:1px solid var(--line);border-left:3px solid var(--teal);
+  border-radius:0 var(--r) var(--r) 0;padding:14px 16px;margin-top:16px;font-size:12.5px
+}
+.interp h4{margin:0 0 9px;font-size:11.5px;font-weight:600;color:var(--navy);letter-spacing:.02em}
+.interp ul{margin:0;padding-left:17px}
+.interp li{margin-bottom:7px;line-height:1.7;color:var(--muted)}
+.interp li:last-child{margin-bottom:0}
+.interp b{color:var(--teal-2);font-weight:600}
+
+/* 시나리오 버튼 좌측 색 막대 — 그래프 곡선 색과 맞춘다 (.btn.on 뒤에 와야 한다) */
+.scen .btn[data-f="2.0"]{border-left-color:#8fbfbd}
+.scen .btn[data-f="3.5"]{border-left-color:#2f7d7b}
+.scen .btn[data-f="5.0"]{border-left-color:#17504e}
+
+/* ── 반응형 ──
+   조작부가 전체 폭으로 늘어나면 슬라이더가 지나치게 길어지므로,
+   중간 폭에서는 조작부 열을 좁게 유지하고 보조 그래프를 아래로 내려 가로로 편다. */
+@media(max-width:1240px) and (min-width:881px){
+  .wrap{grid-template-columns:280px minmax(0,1fr)}
+  .wrap>div:nth-child(3){
+    grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start
+  }
+  .wrap>div:nth-child(3)>.card{margin-top:0!important}
+}
+@media(max-width:880px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .wrap>div:nth-child(3){display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+  .wrap>div:nth-child(3)>.card{margin-top:0!important}
+  .mech{grid-template-columns:1fr}
+}
+/* 조작부가 한 열을 다 쓰는 폭에서는 설정 항목을 두 줄로 나눠 슬라이더 길이를 줄인다 */
+@media(max-width:880px) and (min-width:641px){
+  #g-light,#g-inj,#g-pat,#g-imm,#g-meal{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+}
+@media(max-width:640px){
+  body{padding:18px 14px 36px}
+  h1{font-size:19px}
+  .card{padding:15px 16px}
+  .chartbox{height:265px}
+  .scen .btn{flex:none;min-width:100%}
+  .info:hover::after{left:auto;right:0;top:20px;width:min(240px,74vw)}
+}
 </style>
 </head>
 <body>
@@ -410,9 +589,9 @@ SLIDERS.forEach(s => P[s.k] = s.def);
 
 /* 시나리오 — 인슐린 분비 배수 f_max */
 const SCEN = [
-  {f:2.0, nm:'보수적',  src:'Chen 2024',       color:'#b9a0d6', on:true},
-  {f:3.5, nm:'대표값',  src:'Zhang 2017',      color:'#7b4fa8', on:true},
-  {f:5.0, nm:'낙관적',  src:'Reinbothe 2014',  color:'#4a2a70', on:true},
+  {f:2.0, nm:'보수적',  src:'Chen 2024',       color:'#8fbfbd', on:true},
+  {f:3.5, nm:'대표값',  src:'Zhang 2017',      color:'#2f7d7b', on:true},
+  {f:5.0, nm:'낙관적',  src:'Reinbothe 2014',  color:'#17504e', on:true},
 ];
 let overlay = true, showBand = true;
 
@@ -551,7 +730,7 @@ const bandPlugin = {
     if (!a || !c.options.normalBand) return;   // 혈당 그래프에서만 칠한다
     const top = y.getPixelForValue(180), bot = y.getPixelForValue(70);
     ctx.save();
-    ctx.fillStyle = 'rgba(46,160,96,.10)';
+    ctx.fillStyle = 'rgba(93,145,112,.10)';
     ctx.fillRect(a.left, Math.max(top, a.top), a.right - a.left,
                  Math.min(bot, a.bottom) - Math.max(top, a.top));
     ctx.restore();
@@ -559,20 +738,43 @@ const bandPlugin = {
 };
 Chart.register(bandPlugin);
 
+/* 그래프 공통 표시 설정 — 계산·데이터와 무관한 겉모양만 정한다 */
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#6b7886';
+
+const GRID = '#eef1f4', AXIS = '#d4dbe2', TICK = '#6b7886', AXTITLE = '#8d98a4';
+const TOOLTIP = {
+  backgroundColor:'#16293f', padding:10, cornerRadius:5, borderWidth:0,
+  titleFont:{size:11.5, weight:'600'}, bodyFont:{size:11.5}, bodySpacing:4,
+  boxWidth:8, boxHeight:8, boxPadding:4,
+  callbacks:{title:it=>it[0].label+'분'}
+};
+// y축 눈금·격자 모양. 범위를 직접 지정하는 그래프에서도 같은 모양을 쓰려고 함수로 뺀다.
+const yStyle = (yTitle) => ({
+  title:{display:true, text:yTitle, color:AXTITLE, font:{size:11}},
+  grid:{color:GRID, drawTicks:false},
+  border:{display:false},
+  ticks:{color:TICK, padding:7}
+});
+
 const LABELS = Array.from({length: T_END + 1}, (_, i) => i);
 // step = 눈금 간격(분). 좁은 보조 그래프는 간격을 넓혀야 라벨이 겹치지 않는다.
 const baseOpts = (yTitle, step = 30) => ({
   responsive:true, maintainAspectRatio:false, animation:false,
   interaction:{mode:'index', intersect:false},
   elements:{point:{radius:0}, line:{borderWidth:2, tension:.25}},
+  layout:{padding:{top:4, right:4}},
   scales:{
-    x:{title:{display:true, text:'시간 (분)'},
+    x:{title:{display:true, text:'시간 (분)', color:AXTITLE, font:{size:11}},
+       grid:{color:GRID, drawTicks:false},
+       border:{color:AXIS},
        // 눈금을 일정 간격으로 고정한다 (자동 선택에 맡기면 28·56처럼 어중간한 값이 나온다)
        afterBuildTicks: a => { a.ticks = []; for (let v = 0; v <= T_END; v += step) a.ticks.push({value:v}); },
-       ticks:{autoSkip:false, maxRotation:0, callback: v => v}},
-    y:{title:{display:true, text:yTitle}, beginAtZero:true}
+       ticks:{autoSkip:false, maxRotation:0, callback: v => v, color:TICK, padding:7}},
+    y:{...yStyle(yTitle), beginAtZero:true}
   },
-  plugins:{legend:{display:false}, tooltip:{callbacks:{title:it=>it[0].label+'분'}}}
+  plugins:{legend:{display:false}, tooltip:TOOLTIP}
 });
 
 let chG, chI, chC, chB;
@@ -580,19 +782,20 @@ function initCharts() {
   chG = new Chart(document.getElementById('cG'), {
     type:'line', data:{labels:LABELS, datasets:[]},
     options:{...baseOpts('혈당 (mg/dL)'), normalBand:true,
-      plugins:{legend:{display:true, position:'bottom', labels:{boxWidth:18, font:{size:11}}},
-               tooltip:{callbacks:{title:it=>it[0].label+'분'}}}}
+      plugins:{legend:{display:true, position:'bottom', align:'start',
+                       labels:{boxWidth:22, boxHeight:2, font:{size:11}, color:TICK, padding:14}},
+               tooltip:TOOLTIP}}
   });
   chI = new Chart(document.getElementById('cI'), {
     type:'line', data:{labels:LABELS, datasets:[]}, options:baseOpts('μU/mL', 90)
   });
   const cOpts = baseOpts('cAMP (상대값)', 90);
-  cOpts.scales.y = {min:0, max:1, title:{display:true, text:'cAMP (상대값)'}};
+  cOpts.scales.y = {...yStyle('cAMP (상대값)'), min:0, max:1};
   chC = new Chart(document.getElementById('cC'), {
     type:'line', data:{labels:LABELS, datasets:[]}, options:cOpts
   });
   const bOpts = baseOpts('β세포 (%)', 90);
-  bOpts.scales.y = {min:0, max:100, title:{display:true, text:'β세포 (%)'}};
+  bOpts.scales.y = {...yStyle('β세포 (%)'), min:0, max:100};
   chB = new Chart(document.getElementById('cB'), {
     type:'line', data:{labels:LABELS, datasets:[]}, options:bOpts
   });
@@ -610,8 +813,8 @@ function render() {
 
   /* ── 메인 그래프 ── */
   const ds = [
-    {label:'대조군 (식사만)', data:ctrl.G, borderColor:'#8c9aa8', borderDash:[6,4]},
-    {label:'인슐린 주사',     data:inj.G,  borderColor:'#e07b39'},
+    {label:'대조군 (식사만)', data:ctrl.G, borderColor:'#98a4b0', borderDash:[5,4], borderWidth:1.8},
+    {label:'인슐린 주사',     data:inj.G,  borderColor:'#c2703c'},
   ];
 
   // f가 작을수록 인슐린이 적게 나와 혈당이 높다. 오름차순으로 넣어야 범례가 읽기 쉽다.
@@ -625,7 +828,7 @@ function render() {
       borderWidth: l.s.f === 3.5 ? 2.5 : 1.8,
       // 상한~하한 사이를 반투명 밴드로 칠해 불확실성 범위를 시각화
       fill: (overlay && showBand && last && sorted.length > 1) ? iFirst : false,
-      backgroundColor:'rgba(123,79,168,.16)'
+      backgroundColor:'rgba(47,125,123,.13)'
     });
   });
   chG.data.datasets = ds;
@@ -634,18 +837,18 @@ function render() {
   /* ── 보조 그래프 ── */
   const main = lights.find(l => l.s.f === 3.5) || lights[0];
   chI.data.datasets = [
-    {label:'대조군', data:ctrl.I, borderColor:'#8c9aa8', borderDash:[6,4]},
-    {label:'주사',   data:inj.I,  borderColor:'#e07b39'},
-    ...(main ? [{label:'광유전학', data:main.r.I, borderColor:'#7b4fa8'}] : [])
+    {label:'대조군', data:ctrl.I, borderColor:'#98a4b0', borderDash:[5,4], borderWidth:1.8},
+    {label:'주사',   data:inj.I,  borderColor:'#c2703c'},
+    ...(main ? [{label:'광유전학', data:main.r.I, borderColor:'#2f7d7b'}] : [])
   ];
   chI.update();
   chC.data.datasets = main
-    ? [{label:'cAMP', data:main.r.cAMP, borderColor:'#2a8fb8', fill:true, backgroundColor:'rgba(42,143,184,.15)'}]
+    ? [{label:'cAMP', data:main.r.cAMP, borderColor:'#3b7ea1', fill:true, backgroundColor:'rgba(59,126,161,.12)'}]
     : [];
   chC.update();
   chB.data.datasets = main
-    ? [{label:'기능성 β세포', data:main.r.beta.map(v => v * 100), borderColor:'#c0392b',
-        fill:true, backgroundColor:'rgba(192,57,43,.13)'}]
+    ? [{label:'기능성 β세포', data:main.r.beta.map(v => v * 100), borderColor:'#b05449',
+        fill:true, backgroundColor:'rgba(176,84,73,.08)'}]
     : [];
   chB.update();
 
@@ -657,8 +860,8 @@ function render() {
     return {peak, low, tir, hypo};
   };
   const rows = [
-    ['대조군 (식사만)', '#8c9aa8', stat(ctrl.G)],
-    ['인슐린 주사', '#e07b39', stat(inj.G)],
+    ['대조군 (식사만)', '#98a4b0', stat(ctrl.G)],
+    ['인슐린 주사', '#c2703c', stat(inj.G)],
     ...lights.map(l => [`광유전학 f=${l.s.f.toFixed(1)} · ${l.s.nm}`, l.s.color, stat(l.r.G)])
   ];
   document.getElementById('tbl').innerHTML =
