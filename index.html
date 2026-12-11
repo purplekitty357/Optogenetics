@@ -1,53 +1,49 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<title>광유전학 1형 당뇨 시뮬레이터</title>
+<title>광유전학 1형 당뇨병 치료 시뮬레이터</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.0.4/3Dmol-min.js"></script>
 <style>
-/* ══════════════════════════════════════════════════════════════
-   디자인 토큰 — 색 / 간격 / 반경 / 모션을 한 곳에서 정의한다
-   ══════════════════════════════════════════════════════════════ */
+/* ══════════════════ 디자인 토큰 ══════════════════ */
 :root{
-  /* 먹색(짙은 남색) 계열 */
-  --ink-900:#0a1826; --ink-800:#11263a; --ink-700:#1b3a56;
-  --ink-600:#2b4f6d; --ink-500:#466484; --ink-400:#6a83a0;
-  --ink-300:#94a7bb; --ink-200:#c2cfdb;
+  --navy-900:#0a1a30; --navy-800:#11294a; --navy-700:#1b3b63;
+  --navy-600:#2a5280; --navy-500:#456d9b; --navy-400:#6b8bb0;
+  --navy-300:#95acc6; --navy-200:#c3d1e0;
 
-  /* 지면 */
-  --paper:#ffffff; --paper-2:#f8fafb; --paper-3:#eff3f6;
-  --rule:#e2e8ee; --rule-soft:#edf1f5;
+  --paper:#ffffff; --paper-2:#f6f8fb; --paper-3:#eceff5;
+  --rule:#dde4ed; --rule-soft:#e9eef4;
 
-  /* 강조 — 차분한 청록 */
-  --accent:#176b66; --accent-700:#0f534f; --accent-500:#2d8781;
-  --accent-300:#74b4af; --accent-100:#d3e6e4; --accent-50:#e9f3f2;
+  /* 역할별 색 — 과하지 않게, 요소마다 하나씩 */
+  --opto:#1a7fd0;        --opto-soft:#e7f2fc;  --opto-line:#bcdcf6;
+  --beam:#4db8f0;
+  --insulin:#0d8f84;     --insulin-soft:#e4f3f1;
+  --glucose:#dd6a2c;     --glucose-soft:#fdf0e7;
+  --inject:#7256c8;      --inject-soft:#efebfb;
 
-  /* 본문 / 곡선 (기존 변수명 유지) */
-  --text:#11263a; --muted:#6a83a0;
-  --ctrl:#94a3b2; --inj:#c06f3c; --opt:#176b66;
+  --ok:#2f8a5b; --ok-soft:#e8f4ed;
+  --warn-bg:#fdfaf2; --warn-rule:#e9dcb8; --warn-bar:#c0932f; --warn-ink:#7a5c12;
+  --danger:#c6423c; --danger-soft:#fdeceb;
 
-  --warn-bg:#fdfaf3; --warn-rule:#e8d9b6; --warn-bar:#c09434; --warn-ink:#7d5c13;
+  --text:#11294a; --muted:#6b8bb0;
 
   --r-xs:3px; --r-sm:6px; --r:10px; --r-lg:14px;
-  --maxw:1340px; --bar-h:56px;
+  --maxw:1320px; --bar-h:56px;
   --ease:cubic-bezier(.4,.12,.25,1); --t:150ms var(--ease);
   --mono:ui-monospace,"SFMono-Regular","JetBrains Mono",Menlo,Consolas,monospace;
 }
 
-/* ══════════════ 기본 ══════════════ */
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;
-     scroll-padding-top:calc(var(--bar-h) + 20px)}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:calc(var(--bar-h) + 20px)}
 body{
   margin:0;background:var(--paper-2);color:var(--text);
   font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,
     "Segoe UI",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  font-size:14px;line-height:1.7;letter-spacing:-.003em;word-break:keep-all;
-  overflow-wrap:break-word;
+  font-size:14px;line-height:1.7;letter-spacing:-.003em;
+  word-break:keep-all;overflow-wrap:break-word;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
 }
 @media (prefers-reduced-motion:reduce){
@@ -56,402 +52,409 @@ body{
 }
 b,strong{font-weight:600}
 sub,sup{font-size:.72em}
-::selection{background:var(--accent-100);color:var(--accent-700)}
-:focus-visible{outline:2px solid var(--accent-500);outline-offset:2px;border-radius:var(--r-xs)}
+::selection{background:var(--opto-soft);color:var(--navy-800)}
+:focus-visible{outline:2px solid var(--opto);outline-offset:2px;border-radius:var(--r-xs)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
-/* ══════════════ 상단 고정 바 + 네비게이션 ══════════════ */
-.topbar{
-  position:sticky;top:0;z-index:40;height:var(--bar-h);
-  background:rgba(255,255,255,.86);backdrop-filter:saturate(170%) blur(14px);
-  -webkit-backdrop-filter:saturate(170%) blur(14px);
-  border-bottom:1px solid var(--rule);
-}
-.bar-inner{max-width:var(--maxw);margin:0 auto;height:100%;padding:0 28px;
-  display:flex;align-items:center;gap:24px}
+/* ══════════════════ 상단 바 ══════════════════ */
+.topbar{position:sticky;top:0;z-index:50;height:var(--bar-h);
+  background:rgba(255,255,255,.88);backdrop-filter:saturate(170%) blur(14px);
+  -webkit-backdrop-filter:saturate(170%) blur(14px);border-bottom:1px solid var(--rule)}
+.bar-inner{max-width:var(--maxw);margin:0 auto;height:100%;padding:0 26px;
+  display:flex;align-items:center;gap:22px}
 .brand{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:650;
-  letter-spacing:-.015em;color:var(--ink-800);text-decoration:none;white-space:nowrap;min-width:0}
+  letter-spacing:-.015em;color:var(--navy-800);text-decoration:none;min-width:0}
 .brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .brand::before{content:'';flex:none;width:3px;height:15px;border-radius:2px;
-  background:linear-gradient(var(--accent-500),var(--accent-700))}
-.brand:hover{color:var(--accent-700)}
+  background:linear-gradient(var(--beam),var(--opto))}
 .nav{margin-left:auto;display:flex;gap:2px;flex:none}
-.nav a{font-size:13px;font-weight:500;color:var(--ink-400);text-decoration:none;
-  padding:6px 12px;border-radius:var(--r-sm);white-space:nowrap;
+.nav a{font-size:13px;font-weight:500;color:var(--navy-400);text-decoration:none;
+  padding:6px 11px;border-radius:var(--r-sm);white-space:nowrap;
   transition:color var(--t),background var(--t)}
-.nav a:hover{color:var(--ink-700);background:var(--paper-3)}
-.nav a.cur{color:var(--accent-700);background:var(--accent-50);font-weight:600}
+.nav a:hover{color:var(--navy-700);background:var(--paper-3)}
+.nav a.cur{color:var(--opto);background:var(--opto-soft);font-weight:600}
 
-/* ══════════════ 히어로 (짙은 띠) ══════════════ */
-.hero{background:var(--ink-900);position:relative;overflow:hidden}
+/* ══════════════════ 히어로 ══════════════════ */
+.hero{background:var(--navy-900);position:relative;overflow:hidden}
 .hero::after{content:'';position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(900px 340px at 14% -10%,rgba(45,135,129,.20),transparent 70%)}
-.hero-inner{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:60px 28px 56px}
-.hero h1{margin:0;max-width:21em;font-size:clamp(25px,3.1vw,36px);line-height:1.26;
+  background:radial-gradient(880px 340px at 16% -12%,rgba(77,184,240,.22),transparent 68%)}
+.hero-inner{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:58px 26px 54px}
+.eyebrow{display:inline-block;font-size:11px;font-weight:650;letter-spacing:.14em;
+  color:var(--beam);margin-bottom:16px}
+.hero h1{margin:0;max-width:19em;font-size:clamp(25px,3.1vw,36px);line-height:1.26;
   font-weight:700;letter-spacing:-.028em;color:#fff}
-.hero .lede{margin:17px 0 0;max-width:64ch;font-size:15px;line-height:1.78;color:#a6bbd0}
-.hero .notice{
-  margin:32px 0 0;max-width:94ch;padding:17px 20px 17px 21px;
+.hero .lede{margin:17px 0 0;max-width:62ch;font-size:15px;line-height:1.78;color:#a2b8d0}
+.notice{margin:30px 0 0;max-width:92ch;padding:16px 19px 16px 20px;
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
-  border-left:2px solid var(--accent-300);border-radius:0 var(--r-sm) var(--r-sm) 0;
-  font-size:12.5px;line-height:1.88;color:#b4c6d8}
-.hero .notice b{color:#fff;font-weight:600}
+  border-left:2px solid var(--beam);border-radius:0 var(--r-sm) var(--r-sm) 0;
+  font-size:12.5px;line-height:1.85;color:#b0c3d6}
+.notice b{color:#fff;font-weight:600}
 
-/* ══════════════ 레이아웃 ══════════════ */
-main{max-width:var(--maxw);margin:0 auto;padding:30px 28px 76px;
-  display:flex;flex-direction:column;gap:26px}
-.surface{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-lg)}
-.panel{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-lg);
-  padding:26px 28px 28px}
+/* ══════════════════ 레이아웃 ══════════════════ */
+main{max-width:var(--maxw);margin:0 auto;padding:0 26px 80px}
+section.band{padding:52px 0 0}
+.sec-head{margin-bottom:22px}
+.sec-tag{display:inline-block;font-size:10.5px;font-weight:650;letter-spacing:.13em;
+  color:var(--opto);margin-bottom:7px}
+.sec-head h2{margin:0;font-size:22px;font-weight:700;letter-spacing:-.025em;color:var(--navy-800)}
+.sec-head p{margin:9px 0 0;max-width:72ch;font-size:13.5px;color:var(--navy-500);line-height:1.75}
+.panel{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-lg);padding:24px 26px}
+h3{margin:0 0 12px;font-size:15px;font-weight:650;letter-spacing:-.018em;color:var(--navy-800)}
+h4{margin:0 0 8px;font-size:13px;font-weight:650;color:var(--navy-700);letter-spacing:-.012em}
+p{margin:0 0 11px}
+p:last-child{margin-bottom:0}
 
-/* 워크벤치 — 조작부와 결과를 한 면 안에서 괘선으로 나눈다 */
-.workbench{display:grid;grid-template-columns:306px minmax(0,1fr);overflow:hidden}
-.rail{border-right:1px solid var(--rule);background:var(--paper-2);
-  padding:22px 22px 24px;min-width:0}
-.stage{padding:22px 26px 26px;min-width:0;display:flex;flex-direction:column}
+/* ══════════════════ 공통 조각 ══════════════════ */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.chip{display:inline-block;font-size:10px;font-weight:650;padding:2.5px 8px;border-radius:999px;
+  white-space:nowrap;letter-spacing:.01em}
+.chip-opto{background:var(--opto);color:#fff}
+.chip-inject{background:var(--inject);color:#fff}
+.chip-soft{background:var(--paper-3);color:var(--navy-400);border:1px solid var(--rule)}
+.chip-warn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-rule)}
+.src{font-size:10.5px;line-height:1.6;color:var(--navy-300);margin-top:6px}
+.src a{color:var(--navy-400)}
+.note{padding:13px 15px 13px 16px;background:var(--warn-bg);border:1px solid var(--warn-rule);
+  border-left:2px solid var(--warn-bar);border-radius:0 var(--r-sm) var(--r-sm) 0;
+  font-size:11.5px;line-height:1.8;color:var(--warn-ink)}
+.note b{color:#5f470b;font-weight:650}
+.assume{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:650;
+  padding:2px 7px;border-radius:var(--r-xs);background:var(--warn-bg);
+  border:1px solid var(--warn-rule);color:var(--warn-ink);white-space:nowrap}
 
-/* ══════════════ 제목 체계 ══════════════ */
-h2{margin:0;font-size:16.5px;font-weight:650;letter-spacing:-.018em;
-  color:var(--ink-800);line-height:1.4}
-.panel>h2,.stage>h2{margin-bottom:16px}
-.rail>h2{font-size:11.5px;font-weight:650;letter-spacing:.09em;color:var(--ink-400);
-  margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
-.rail h3{margin:24px 0 11px;font-size:12.5px;font-weight:650;color:var(--ink-700);
-  letter-spacing:-.008em;display:flex;align-items:center;gap:7px;line-height:1.45}
-.rail h3:first-of-type{margin-top:0}
-.rail h3::before{content:'';flex:none;width:2px;height:11px;border-radius:1px;
-  background:var(--accent-300)}
-h4{margin:0 0 8px;font-size:13.5px;font-weight:650;color:var(--ink-800);letter-spacing:-.012em}
+/* ══════════════════ 버튼 ══════════════════ */
+.btn{font:inherit;font-size:12.5px;font-weight:550;color:var(--navy-600);
+  background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-sm);
+  padding:7px 13px;cursor:pointer;line-height:1.4;
+  transition:background var(--t),border-color var(--t),color var(--t)}
+.btn:hover{border-color:var(--navy-200);background:var(--paper-2);color:var(--navy-700)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.on{background:var(--opto-soft);border-color:var(--opto-line);color:var(--opto);font-weight:650}
+.btn-main{background:var(--opto);border-color:var(--opto);color:#fff;font-weight:650}
+.btn-main:hover{background:#1569b0;border-color:#1569b0;color:#fff}
+.btn-ghost{background:transparent}
+</style>
+<style>
+/* ══════════════════ 입력 요소 ══════════════════ */
+.field{margin:0 0 15px}
+.field:last-child{margin-bottom:0}
+.field .top{display:flex;align-items:baseline;gap:9px;margin-bottom:7px}
+.field .nm{font-size:12.5px;font-weight:500;color:var(--navy-600);line-height:1.45;min-width:0;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.field .vv{margin-left:auto;flex:none;font-family:var(--mono);font-size:11.5px;font-weight:600;
+  color:var(--navy-800);background:var(--paper-3);border:1px solid var(--rule);
+  border-radius:var(--r-xs);padding:1px 7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.field .hint{margin-top:5px;font-size:10.5px;line-height:1.55;color:var(--navy-300)}
 
-/* ══════════════ 조작부 — 슬라이더 ══════════════ */
-.sl{margin:0 0 17px;transition:opacity var(--t)}
-.sl:last-child{margin-bottom:0}
-.sl .top{display:flex;align-items:baseline;gap:10px;margin-bottom:7px}
-.sl .nm{font-size:12.5px;font-weight:500;color:var(--ink-600);line-height:1.45;min-width:0}
-.sl .vv{margin-left:auto;flex:none;font-family:var(--mono);font-size:11.5px;font-weight:600;
-  color:var(--accent-700);background:var(--accent-50);border:1px solid var(--accent-100);
-  border-radius:var(--r-xs);padding:1px 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sl .src{margin-top:4px;font-size:10.5px;line-height:1.55;color:var(--ink-300)}
-.sl .src:empty{display:none}
-
-input[type=range]{
-  --p:0%;
-  -webkit-appearance:none;appearance:none;width:100%;height:16px;margin:0;
-  background:transparent;cursor:pointer;display:block}
-input[type=range]::-webkit-slider-runnable-track{
-  height:4px;border-radius:2px;
-  background:linear-gradient(to right,var(--accent-500) 0 var(--p),var(--rule) var(--p) 100%)}
-input[type=range]::-webkit-slider-thumb{
-  -webkit-appearance:none;appearance:none;width:14px;height:14px;margin-top:-5px;
-  border-radius:50%;background:#fff;border:1.5px solid var(--accent);
-  box-shadow:0 1px 2px rgba(10,24,38,.18);transition:transform var(--t),box-shadow var(--t)}
+input[type=range]{--p:0%;-webkit-appearance:none;appearance:none;width:100%;height:16px;
+  margin:0;background:transparent;cursor:pointer;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;
+  background:linear-gradient(to right,var(--opto) 0 var(--p),var(--rule) var(--p) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+  width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff;
+  border:1.5px solid var(--opto);box-shadow:0 1px 2px rgba(10,26,48,.2);
+  transition:transform var(--t),box-shadow var(--t)}
 input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12)}
-input[type=range]:active::-webkit-slider-thumb{transform:scale(1.04);
-  box-shadow:0 0 0 4px var(--accent-50)}
+input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--opto-soft)}
 input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--rule)}
-input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--accent-500)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--opto)}
 input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;
-  border:1.5px solid var(--accent);box-shadow:0 1px 2px rgba(10,24,38,.18)}
+  border:1.5px solid var(--opto);box-shadow:0 1px 2px rgba(10,26,48,.2)}
 input[type=range]:disabled{cursor:not-allowed}
-input[type=range]:disabled::-webkit-slider-thumb{border-color:var(--ink-200)}
 input[type=range]:disabled::-webkit-slider-runnable-track{
-  background:linear-gradient(to right,var(--ink-200) 0 var(--p),var(--rule) var(--p) 100%)}
+  background:linear-gradient(to right,var(--navy-200) 0 var(--p),var(--rule) var(--p) 100%)}
+input[type=range]:disabled::-webkit-slider-thumb{border-color:var(--navy-200)}
+.field.lock{opacity:.45}
 
-/* ══════════════ 셀렉트 ══════════════ */
-select{
-  -webkit-appearance:none;appearance:none;width:100%;
-  font:inherit;font-size:12.5px;font-weight:500;color:var(--ink-700);
-  padding:8px 32px 8px 11px;background:var(--paper);
+select{-webkit-appearance:none;appearance:none;width:100%;font:inherit;font-size:12.5px;
+  font-weight:500;color:var(--navy-700);padding:8px 32px 8px 11px;background:var(--paper);
   border:1px solid var(--rule);border-radius:var(--r-sm);cursor:pointer;line-height:1.4;
-  background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236a83a0' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b8bb0' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 11px center;
   transition:border-color var(--t),box-shadow var(--t)}
-select:hover{border-color:var(--ink-200)}
-select:focus{outline:none;border-color:var(--accent-500);box-shadow:0 0 0 3px var(--accent-50)}
+select:hover{border-color:var(--navy-200)}
+select:focus{outline:none;border-color:var(--opto);box-shadow:0 0 0 3px var(--opto-soft)}
 
-/* ══════════════ 버튼 ══════════════ */
-.btn{
-  font:inherit;font-size:12.5px;font-weight:550;color:var(--ink-600);
-  background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-sm);
-  padding:7px 13px;cursor:pointer;line-height:1.4;text-align:left;
-  transition:background var(--t),border-color var(--t),color var(--t)}
-.btn:hover{border-color:var(--ink-200);background:var(--paper-2);color:var(--ink-700)}
-.btn:active{background:var(--paper-3)}
-.btn.on{background:var(--accent-50);border-color:var(--accent-100);color:var(--accent-700);font-weight:650}
-.btn.on:hover{background:var(--accent-100);border-color:var(--accent-300)}
-
-#reset{width:100%;margin-top:22px;text-align:center;font-weight:600;
-  color:var(--ink-500);background:var(--paper)}
-#reset:hover{color:var(--ink-800);border-color:var(--ink-300);background:var(--paper)}
-
-/* ══════════════ 스테이지 헤더 — 시나리오 / 토글 / 범례 ══════════════ */
-.stage-head{display:flex;flex-direction:column;gap:14px;
-  padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid var(--rule-soft)}
-.stage-head>h2{margin:0}
-
-/* 시나리오 선택 — 연결된 세그먼트 컨트롤 */
-.scen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  border:1px solid var(--rule);border-radius:var(--r-sm);overflow:hidden;background:var(--paper-2)}
-.scen .btn{
-  display:block;border:0;border-radius:0;border-left:1px solid var(--rule);
-  background:var(--paper);padding:10px 13px 10px 27px;position:relative;
-  font-size:12.5px;font-weight:550;line-height:1.5;color:var(--ink-400)}
-.scen .btn:first-child{border-left:0}
-.scen .btn::before{
-  content:'';position:absolute;left:11px;top:50%;margin-top:-4px;
-  width:8px;height:8px;border-radius:50%;box-sizing:border-box;
-  border:1.5px solid var(--ink-200);background:transparent;transition:all var(--t)}
-.scen .btn:nth-child(1).on::before{background:#8fbfbd;border-color:#8fbfbd}
-.scen .btn:nth-child(2).on::before{background:#2f7d7b;border-color:#2f7d7b}
-.scen .btn:nth-child(3).on::before{background:#17504e;border-color:#17504e}
-.scen .btn.on{background:var(--paper);color:var(--ink-800);font-weight:650}
-.scen .btn:hover{background:var(--paper-2)}
-.scen .btn.on:hover{background:var(--accent-50)}
-.scen .btn small{display:block;margin-top:2px;font-size:10.5px;font-weight:450;
-  color:var(--ink-300);letter-spacing:0;line-height:1.4}
-.scen .btn sub{font-size:.7em}
-
-/* 토글 + 범례 */
-.ctrlrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ctrlrow .btn{position:relative;display:inline-flex;align-items:center;gap:9px;
+/* 스위치형 토글 */
+.sw{position:relative;display:inline-flex;align-items:center;gap:9px;
   padding:6px 13px 6px 9px;border-radius:999px;font-size:12px}
-.ctrlrow .btn::before{
-  content:'';flex:none;width:22px;height:13px;border-radius:999px;
-  background:var(--ink-200);position:relative;transition:background var(--t)}
-.ctrlrow .btn::after{
-  content:'';position:absolute;left:11px;top:50%;margin-top:-4.5px;
+.sw::before{content:'';flex:none;width:22px;height:13px;border-radius:999px;
+  background:var(--navy-200);transition:background var(--t)}
+.sw::after{content:'';position:absolute;left:11px;top:50%;margin-top:-4.5px;
   width:9px;height:9px;border-radius:50%;background:#fff;
-  box-shadow:0 1px 1.5px rgba(10,24,38,.25);transition:transform var(--t)}
-.ctrlrow .btn.on::before{background:var(--accent-500)}
-.ctrlrow .btn.on::after{transform:translateX(9px)}
-.keys{margin-left:auto;display:flex;align-items:center;gap:15px;
-  font-size:11.5px;color:var(--ink-400);white-space:nowrap}
-.keys em{font-style:normal;display:inline-flex;align-items:center;gap:6px}
-.keys i{display:block;flex:none;width:15px;height:2.5px;border-radius:2px;background:currentColor}
-.keys em.d i{border-radius:0;background:repeating-linear-gradient(to right,
-  currentColor 0 5px,transparent 5px 8.5px)}
-.keys em>span{color:var(--ink-500)}
+  box-shadow:0 1px 1.5px rgba(10,26,48,.28);transition:transform var(--t)}
+.sw.on::before{background:var(--opto)}
+.sw.on::after{transform:translateX(9px)}
 
-/* ══════════════ 그래프 ══════════════ */
-.chartbox{position:relative;width:100%;height:398px}
-/* 메인 그래프는 조작부가 긴 넓은 화면에서 더 크게 둔다 */
-@media (min-width:901px){ .stage>.chartbox{height:470px} }
-.chartbox.sm{height:186px}
-.chart{display:block;width:100%;height:100%}
-
-/* 보조 그래프 3단 스트립 */
-.aux{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
-  background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-lg);overflow:hidden}
-.aux>.auxitem{padding:20px 22px 22px;border-left:1px solid var(--rule);min-width:0;
-  display:flex;flex-direction:column}
-.aux>.auxitem:first-child{border-left:0}
-.auxitem>h2{font-size:13px;font-weight:650;letter-spacing:-.01em;color:var(--ink-700);
-  margin-bottom:12px}
-.vcap{margin-top:12px;font-size:11px;line-height:1.72;color:var(--ink-400)}
-.vcap b{color:var(--ink-600)}
-.auxitem .vcap{margin-top:auto;padding-top:12px}
-
-/* ══════════════ 결과 해석 ══════════════ */
-.interp{margin-top:18px;padding:17px 19px;background:var(--paper-2);
-  border:1px solid var(--rule-soft);border-radius:var(--r);font-size:12.5px}
-.interp:empty{display:none}
-.interp h4{margin:0 0 9px;font-size:12px;font-weight:650;letter-spacing:.02em;color:var(--ink-500)}
-.interp ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
-.interp li{position:relative;padding-left:14px;line-height:1.72;color:var(--ink-600)}
-.interp li::before{content:'';position:absolute;left:0;top:.62em;width:5px;height:5px;
-  border-radius:50%;background:var(--accent-300)}
-.interp b{color:var(--ink-800)}
-
-/* ══════════════ 표 ══════════════ */
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-th{text-align:right;font-size:10.5px;font-weight:650;letter-spacing:.05em;color:var(--ink-400);
-  padding:0 10px 9px;border-bottom:1px solid var(--rule);white-space:nowrap}
-th:first-child{text-align:left;padding-left:0}
-th:last-child{padding-right:0}
-td{text-align:right;padding:10px;border-bottom:1px solid var(--rule-soft);
-  color:var(--ink-700);font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:12px}
-td:first-child{text-align:left;padding-left:0;font-family:inherit;font-size:12.5px}
-td:last-child{padding-right:0}
-tr:last-child td{border-bottom:0}
-tbody tr:hover td,table tr:hover td{background:var(--paper-2)}
-td.nm{font-weight:600;position:relative;padding-left:13px}
-td.nm::before{content:'';position:absolute;left:0;top:50%;margin-top:-6px;
-  width:3px;height:12px;border-radius:2px;background:currentColor}
-
-#tbl{margin-top:2px}
-.sumblock{margin-top:22px;padding-top:20px;border-top:1px solid var(--rule-soft)}
-.sumblock>h2{font-size:13px;font-weight:650;letter-spacing:-.01em;color:var(--ink-700);
-  margin-bottom:12px}
-
-/* 고정 상수 / 출처 표는 글꼴 통일 */
-.panel table td,.panel table td:first-child{font-family:inherit;font-size:12px}
-
-/* ══════════════ 경고 박스 ══════════════ */
-.warn{margin-top:16px;padding:14px 16px 14px 17px;background:var(--warn-bg);
-  border:1px solid var(--warn-rule);border-left:2px solid var(--warn-bar);
-  border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:11.5px;line-height:1.78;color:var(--warn-ink)}
-.warn:empty{display:none}
-.warn b{color:#5f450c;font-weight:650}
-
-/* ══════════════ 정보 툴팁 ══════════════ */
-.info{
-  display:inline-flex;align-items:center;justify-content:center;flex:none;
-  width:14px;height:14px;border-radius:50%;background:var(--paper-3);color:var(--ink-400);
-  border:1px solid var(--rule);font-size:9.5px;font-weight:700;font-style:normal;
-  cursor:help;position:relative;vertical-align:1px;transition:background var(--t),color var(--t)}
-.info:hover{background:var(--accent-50);border-color:var(--accent-300);color:var(--accent-700)}
-.info::after{
-  content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 9px);
-  transform:translateX(-50%);width:252px;padding:10px 12px;
-  background:var(--ink-800);color:#dbe5ee;font-size:11px;font-weight:400;line-height:1.65;
-  letter-spacing:0;text-align:left;border-radius:var(--r-sm);
-  box-shadow:0 6px 20px rgba(10,24,38,.22);
-  opacity:0;visibility:hidden;transition:opacity var(--t),visibility var(--t);z-index:30}
-.info::before{
-  content:'';position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);
-  border:5px solid transparent;border-top-color:var(--ink-800);
-  opacity:0;visibility:hidden;transition:opacity var(--t),visibility var(--t);z-index:31}
-.info:hover::after,.info:hover::before,.info:focus::after,.info:focus::before{opacity:1;visibility:visible}
-
-/* ══════════════ 메커니즘 비교 카드 ══════════════ */
-.mech{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:24px}
-.mech>div{padding:18px 20px;border:1px solid var(--rule);border-radius:var(--r);
-  background:var(--paper-2);font-size:12.5px;line-height:1.78;color:var(--ink-600)}
-.mech>div.on{background:var(--accent-50);border-color:var(--accent-100)}
-.mech>div h4{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
-.mech b{color:var(--ink-800)}
-.chip{font-size:10px;font-weight:650;letter-spacing:.01em;padding:2.5px 8px;border-radius:999px;
-  white-space:nowrap}
-.chip-use{background:var(--accent);color:#fff}
-.chip-alt{background:var(--paper-3);color:var(--ink-400);border:1px solid var(--rule)}
-
-/* ══════════════ 단백질 뷰어 ══════════════ */
-.tabs{display:flex;gap:0;border-bottom:1px solid var(--rule);margin-bottom:0;
-  overflow-x:auto;scrollbar-width:none}
+/* ══════════════════ 탭 ══════════════════ */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs .btn{
-  border:0;border-radius:0;background:none;padding:10px 15px;position:relative;
-  font-size:12.5px;font-weight:550;color:var(--ink-400);white-space:nowrap;text-align:center}
-.tabs .btn:hover{background:var(--paper-2);color:var(--ink-700)}
-.tabs .btn.on{color:var(--accent-700);font-weight:650;background:none}
+.tabs .btn{border:0;border-radius:0;background:none;padding:11px 16px;position:relative;
+  font-size:13px;font-weight:550;color:var(--navy-400);white-space:nowrap}
+.tabs .btn:hover{background:var(--paper-2);color:var(--navy-700)}
+.tabs .btn.on{color:var(--opto);font-weight:650;background:none}
 .tabs .btn.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;
-  background:var(--accent);border-radius:1px 1px 0 0}
-.tabs .btn small{font-family:var(--mono);font-size:10.5px;margin-left:5px}
+  background:var(--opto);border-radius:1px 1px 0 0}
 
-#viewer{position:relative;width:100%;height:392px;background:var(--paper-2);
-  border:1px solid var(--rule);border-top:0;
-  border-radius:0 0 var(--r) var(--r);overflow:hidden}
-.flow{margin-top:16px;padding:13px 16px;background:var(--ink-900);color:#b4c6d8;
-  border-radius:var(--r-sm);font-size:12px;line-height:1.7}
-.flow b{color:#fff;font-weight:600}
-#pdbCap{margin-top:10px}
+/* ══════════════════ SECTION 2 — 메커니즘 ══════════════════ */
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.step{padding:14px 13px;border:1px solid var(--rule);border-radius:var(--r);
+  background:var(--paper-2);position:relative;transition:all var(--t);cursor:default}
+.step .n{display:flex;align-items:center;justify-content:center;width:20px;height:20px;
+  border-radius:50%;background:var(--paper-3);color:var(--navy-400);border:1px solid var(--rule);
+  font-family:var(--mono);font-size:10.5px;font-weight:700;margin-bottom:9px}
+.step h4{font-size:12px;margin-bottom:5px;line-height:1.4}
+.step p{font-size:11px;line-height:1.6;color:var(--navy-500);margin:0}
+.step.hot{background:var(--opto-soft);border-color:var(--opto-line)}
+.step.hot .n{background:var(--opto);color:#fff;border-color:var(--opto)}
 
-/* ══════════════ 아코디언 ══════════════ */
+/* AND 게이트 */
+.gate-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.gate-vis{background:var(--navy-900);border-radius:var(--r);padding:20px;position:relative;overflow:hidden}
+.gate-vis svg{display:block;width:100%;height:auto}
+.gate-ctl{display:flex;flex-direction:column;gap:12px}
+.gate-row{display:flex;align-items:center;gap:10px;padding:11px 13px;
+  border:1px solid var(--rule);border-radius:var(--r);background:var(--paper-2)}
+.gate-row .lbl{font-size:12.5px;font-weight:600;color:var(--navy-700)}
+.gate-row .btn{margin-left:auto}
+.gate-out{padding:15px 16px;border-radius:var(--r);border:1px solid var(--rule);
+  background:var(--paper-3);text-align:center;transition:all var(--t)}
+.gate-out .big{font-size:16px;font-weight:700;letter-spacing:-.02em;color:var(--navy-400)}
+.gate-out .sm{font-size:11.5px;color:var(--navy-400);margin-top:5px;line-height:1.6}
+.gate-out.on{background:var(--ok-soft);border-color:#bfe0cd}
+.gate-out.on .big{color:var(--ok)}
+.gate-out.on .sm{color:#3d7a58}
+
+table.truth{width:100%;border-collapse:collapse;font-size:12px;margin-top:14px}
+table.truth th{font-size:10.5px;font-weight:650;letter-spacing:.04em;color:var(--navy-400);
+  padding:0 8px 8px;border-bottom:1px solid var(--rule);text-align:center}
+table.truth th:first-child{text-align:left;padding-left:0}
+table.truth td{padding:8px;border-bottom:1px solid var(--rule-soft);text-align:center;
+  color:var(--navy-600)}
+table.truth td:first-child{text-align:left;padding-left:0}
+table.truth tr:last-child td{border-bottom:0}
+table.truth tr.hit td{background:var(--ok-soft);font-weight:600;color:var(--ok)}
+.tval{font-family:var(--mono);font-weight:700;font-size:11px}
+.tval.y{color:var(--ok)} .tval.n{color:var(--navy-300)}
+
+.mech2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mech2>div{padding:17px 19px;border:1px solid var(--rule);border-radius:var(--r);
+  font-size:12.5px;line-height:1.78;color:var(--navy-600)}
+.mech2>div.a{background:var(--opto-soft);border-color:var(--opto-line)}
+.mech2>div.b{background:var(--insulin-soft);border-color:#c9e5e1}
+.mech2 h4{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.mech2 b{color:var(--navy-800)}
+<style>
+/* ══════════════════ SECTION 3 — 실험실 ══════════════════ */
+.lab{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-lg);overflow:hidden}
+.lab-bar{display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--rule);
+  background:var(--paper-2);flex-wrap:wrap}
+.lab-bar .tabs{border-bottom:0;margin-bottom:-1px}
+.clock{margin-left:auto;display:flex;align-items:center;gap:14px;padding:9px 0;flex-wrap:wrap}
+.clock .tt{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--navy-800);
+  font-variant-numeric:tabular-nums}
+.clock .tt small{font-size:11px;font-weight:500;color:var(--navy-400);margin-left:3px}
+.runstate{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:650;
+  padding:3px 9px;border-radius:999px;background:var(--paper-3);color:var(--navy-400);
+  border:1px solid var(--rule)}
+.runstate::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--navy-300)}
+.runstate.run{background:var(--ok-soft);color:var(--ok);border-color:#bfe0cd}
+.runstate.run::before{background:var(--ok);animation:blip 1.4s infinite}
+.runstate.pause{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-rule)}
+.runstate.pause::before{background:var(--warn-bar)}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.25}}
+
+.lab-body{display:grid;grid-template-columns:316px minmax(0,1fr);align-items:start}
+.lab-rail{border-right:1px solid var(--rule);background:var(--paper-2);padding:20px;min-width:0}
+.lab-main{padding:20px 22px 22px;min-width:0}
+.rail-h{font-size:11.5px;font-weight:650;letter-spacing:.09em;color:var(--navy-400);
+  margin:22px 0 13px;padding-bottom:10px;border-bottom:1px solid var(--rule);
+  display:flex;align-items:center;gap:7px}
+.rail-h:first-child{margin-top:0}
+
+.ctlbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.ctlbar .btn{flex:1 1 auto;min-width:68px;text-align:center}
+
+/* 모니터 */
+.monitors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.mon{border:1px solid var(--rule);border-radius:var(--r);padding:15px 16px;background:var(--paper-2)}
+.mon .cap{font-size:10.5px;font-weight:650;letter-spacing:.07em;color:var(--navy-400);
+  display:flex;align-items:center;gap:7px}
+.mon .num{font-family:var(--mono);font-size:30px;font-weight:700;line-height:1.15;
+  letter-spacing:-.03em;margin-top:7px;font-variant-numeric:tabular-nums}
+.mon .num small{font-size:12px;font-weight:600;margin-left:5px;letter-spacing:0}
+.mon .sub{font-family:var(--mono);font-size:11px;color:var(--navy-400);margin-top:3px}
+.mon.g .num{color:var(--glucose)}
+.mon.i .num{color:var(--insulin)}
+.mon .state{display:inline-block;font-size:10.5px;font-weight:650;padding:2px 8px;
+  border-radius:999px;margin-top:9px}
+.st-ok{background:var(--ok-soft);color:var(--ok)}
+.st-hi{background:var(--glucose-soft);color:var(--glucose)}
+.st-lo{background:var(--danger-soft);color:var(--danger)}
+
+/* 혈당 범위 바 */
+.rangebar{position:relative;height:6px;border-radius:3px;margin-top:12px;
+  background:linear-gradient(to right,
+    var(--danger) 0 11%, #e8c9a0 11% 15%,
+    var(--ok) 15% 37%, #e8c9a0 37% 41%, var(--glucose) 41% 100%)}
+.rangebar .pin{position:absolute;top:-4px;width:2px;height:14px;background:var(--navy-800);
+  border-radius:1px;transition:left 180ms linear;margin-left:-1px}
+.rangeticks{display:flex;justify-content:space-between;margin-top:5px;
+  font-family:var(--mono);font-size:9.5px;color:var(--navy-300)}
+
+/* 시각 무대 (SVG) */
+.stage{position:relative;border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;
+  background:var(--navy-900);margin-bottom:18px}
+.stage svg{display:block;width:100%;height:auto}
+.stage-tag{position:absolute;left:14px;top:12px;font-size:10.5px;font-weight:650;
+  letter-spacing:.08em;color:#8fa9c4;z-index:2}
+.stage-note{padding:11px 16px 13px;font-size:10.5px;line-height:1.65;color:#8ea7c2;
+  border-top:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025)}
+.stage svg{padding-bottom:2px}
+
+/* 그래프 */
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.chartcard{border:1px solid var(--rule);border-radius:var(--r);padding:15px 16px 16px;background:var(--paper)}
+.chartcard h4{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12.5px}
+.chartcard h4 .key{margin-left:auto;display:flex;gap:12px;font-size:10.5px;
+  font-weight:500;color:var(--navy-400)}
+.chartcard h4 .key em{font-style:normal;display:inline-flex;align-items:center;gap:5px}
+.chartcard h4 .key i{display:block;width:13px;height:2.5px;border-radius:2px;background:currentColor}
+.chartcard h4 .key em>span{color:var(--navy-500)}
+.chartcard h4 .key em.d i{border-radius:0;
+  background:repeating-linear-gradient(to right,currentColor 0 4px,transparent 4px 7px)}
+.chartbox{position:relative;width:100%;height:252px}
+.chartbox canvas{display:block;width:100%;height:100%}
+
+/* 결과 요약 */
+.result{margin-top:18px;border:1px solid var(--rule);border-radius:var(--r);overflow:hidden}
+.result h4{margin:0;padding:12px 16px;background:var(--paper-2);border-bottom:1px solid var(--rule);
+  font-size:12.5px}
+.result .tblscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.scrollhint{display:none}
+.result table{width:100%;border-collapse:collapse;font-size:12.5px}
+.result th{font-size:10.5px;font-weight:650;letter-spacing:.04em;color:var(--navy-400);
+  padding:10px 12px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.result th:first-child{text-align:left}
+.result td{padding:11px 12px;border-bottom:1px solid var(--rule-soft);text-align:right;
+  font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;color:var(--navy-700)}
+.result td:first-child{text-align:left;font-family:inherit;font-size:12.5px;font-weight:600;
+  position:relative;padding-left:24px}
+.result td:first-child::before{content:'';position:absolute;left:12px;top:50%;margin-top:-6px;
+  width:3px;height:12px;border-radius:2px;background:currentColor}
+.result tr:last-child td{border-bottom:0}
+.result .na{color:var(--navy-300)}
+
+/* ══════════════════ 수식 / 참고문헌 ══════════════════ */
 details{border:1px solid var(--rule);border-radius:var(--r);background:var(--paper);
   margin-bottom:10px;overflow:hidden;transition:border-color var(--t)}
 details:last-child{margin-bottom:0}
-details:hover{border-color:var(--ink-200)}
-details[open]{background:var(--paper-2);border-color:var(--rule)}
-summary{
-  list-style:none;cursor:pointer;padding:13px 44px 13px 17px;position:relative;
-  font-size:13px;font-weight:600;color:var(--ink-700);letter-spacing:-.01em;line-height:1.5;
+details:hover{border-color:var(--navy-200)}
+details[open]{background:var(--paper-2)}
+summary{list-style:none;cursor:pointer;padding:13px 44px 13px 17px;position:relative;
+  font-size:13px;font-weight:600;color:var(--navy-700);letter-spacing:-.01em;line-height:1.5;
   transition:color var(--t),background var(--t)}
 summary::-webkit-details-marker{display:none}
-summary:hover{color:var(--accent-700);background:var(--paper-2)}
-details[open] summary{color:var(--ink-800);border-bottom:1px solid var(--rule);background:var(--paper)}
-summary::after{
-  content:'';position:absolute;right:18px;top:50%;width:7px;height:7px;
-  border-right:1.6px solid var(--ink-300);border-bottom:1.6px solid var(--ink-300);
+summary:hover{color:var(--opto);background:var(--paper-2)}
+details[open] summary{color:var(--navy-800);border-bottom:1px solid var(--rule);background:var(--paper)}
+summary::after{content:'';position:absolute;right:18px;top:50%;width:7px;height:7px;
+  border-right:1.6px solid var(--navy-300);border-bottom:1.6px solid var(--navy-300);
   transform:translateY(-70%) rotate(45deg);transition:transform var(--t),border-color var(--t)}
-summary:hover::after{border-color:var(--accent-500)}
+summary:hover::after{border-color:var(--opto)}
 details[open] summary::after{transform:translateY(-30%) rotate(225deg)}
 details>*:not(summary){margin-left:17px;margin-right:17px}
 details>*:not(summary):first-of-type{margin-top:15px}
 details>*:not(summary):last-child{margin-bottom:16px}
-details table{width:calc(100% - 0px)}
 
-/* ══════════════ 참고 목록 ══════════════ */
-.refs{font-size:12px;line-height:1.8;color:var(--ink-500)}
-ol.refs,ul.refs{padding-left:0;list-style:none;display:flex;flex-direction:column;gap:11px;
-  counter-reset:r}
-ol.refs>li{position:relative;padding-left:30px;counter-increment:r}
-ol.refs>li::before{
-  content:counter(r);position:absolute;left:0;top:.08em;width:19px;height:19px;
-  display:flex;align-items:center;justify-content:center;border-radius:50%;
-  background:var(--accent-50);color:var(--accent-700);border:1px solid var(--accent-100);
-  font-family:var(--mono);font-size:10.5px;font-weight:700}
-ul.refs>li{position:relative;padding-left:16px}
-ul.refs>li::before{content:'';position:absolute;left:1px;top:.68em;width:5px;height:5px;
-  border-radius:50%;background:var(--ink-200)}
-.refs b{color:var(--ink-700)}
-.refs i{color:var(--ink-400)}
-p.refs{margin:14px 0 0}
+table.data{width:100%;border-collapse:collapse;font-size:12px}
+table.data th{text-align:left;font-size:10.5px;font-weight:650;letter-spacing:.04em;
+  color:var(--navy-400);padding:0 10px 8px;border-bottom:1px solid var(--rule)}
+table.data th:first-child{padding-left:0}
+table.data td{padding:8px 10px;border-bottom:1px solid var(--rule-soft);color:var(--navy-600);
+  vertical-align:top;line-height:1.6}
+table.data td:first-child{padding-left:0;font-family:var(--mono);font-size:11.5px;
+  color:var(--navy-800);white-space:nowrap}
+table.data tr:last-child td{border-bottom:0}
+.eq{font-family:var(--mono);font-size:11.5px;line-height:1.75;color:var(--navy-800);
+  background:var(--paper-3);border:1px solid var(--rule);border-radius:var(--r-sm);
+  padding:10px 12px;margin:9px 0;overflow-x:auto;white-space:pre-wrap;word-break:normal}
 
-.refs,.refs li,.interp li,.mech>div{word-break:normal;overflow-wrap:anywhere}
-td{word-break:keep-all;overflow-wrap:break-word}
+ul.list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;
+  font-size:12.5px;line-height:1.78;color:var(--navy-600)}
+ul.list>li{position:relative;padding-left:15px}
+ul.list>li::before{content:'';position:absolute;left:1px;top:.68em;width:5px;height:5px;
+  border-radius:50%;background:var(--navy-200)}
+ul.list b{color:var(--navy-800)}
 
-/* ══════════════ 반응형 ══════════════ */
-/* 태블릿 — 워크벤치는 유지, 보조 그래프 3단 유지 */
-@media (max-width:1180px){
+.refgroup{margin-bottom:22px}
+.refgroup:last-child{margin-bottom:0}
+.refgroup>h4{display:flex;align-items:center;gap:9px;padding-bottom:8px;
+  border-bottom:1px solid var(--rule);margin-bottom:12px;font-size:12px;
+  letter-spacing:.03em;color:var(--navy-500)}
+.ref{font-size:12px;line-height:1.72;color:var(--navy-600);padding:10px 0;
+  border-bottom:1px solid var(--rule-soft);word-break:normal;overflow-wrap:anywhere}
+.ref:last-child{border-bottom:0}
+.ref .ti{color:var(--navy-800);font-weight:600}
+.ref .me{display:block;margin-top:4px;font-size:11px;color:var(--navy-400)}
+.ref a{color:var(--opto);text-decoration:none;border-bottom:1px solid var(--opto-line)}
+.ref a:hover{border-bottom-color:var(--opto)}
+.ref .use{display:inline-block;margin-top:6px;font-size:10.5px;font-weight:600;padding:2px 8px;
+  border-radius:var(--r-xs);background:var(--opto-soft);color:var(--opto)}
+
+footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
+  font-size:11.5px;line-height:1.8;color:var(--navy-400)}
+
+/* ══════════════════ 반응형 ══════════════════ */
+@media (max-width:1150px){
   :root{--maxw:100%}
-  .workbench{grid-template-columns:272px minmax(0,1fr)}
-  .rail{padding:20px 18px 22px}
-  .stage{padding:20px 20px 22px}
-  .keys{margin-left:0;width:100%;gap:14px}
-  .aux>.auxitem{padding:18px 18px 20px}
+  .lab-body{grid-template-columns:272px minmax(0,1fr)}
+  .steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .gate-wrap{grid-template-columns:minmax(0,1fr) 270px}
 }
-/* 좁은 태블릿 — 조작부를 위로 올리고 2열 그리드로 */
 @media (max-width:900px){
   .bar-inner,.hero-inner,main{padding-left:20px;padding-right:20px}
   .hero-inner{padding-top:44px;padding-bottom:40px}
-  main{padding-top:24px;gap:20px}
-  .workbench{grid-template-columns:minmax(0,1fr)}
-  .rail{border-right:0;border-bottom:1px solid var(--rule);padding:20px}
-  .rail>h2{margin-bottom:14px}
-  #g-light,#g-inj,#g-pat,#g-imm,#g-meal{display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
-  .rail .sl.wide{grid-column:1/-1}
-  #reset{max-width:280px;margin-left:auto;margin-right:auto;display:block}
-  .aux{grid-template-columns:minmax(0,1fr)}
-  .aux>.auxitem{border-left:0;border-top:1px solid var(--rule)}
-  .aux>.auxitem:first-child{border-top:0}
-  .mech{grid-template-columns:minmax(0,1fr)}
-  .chartbox{height:340px}
-  #viewer{height:340px}
+  section.band{padding-top:40px}
+  .lab-body{grid-template-columns:minmax(0,1fr)}
+  .lab-rail{border-right:0;border-bottom:1px solid var(--rule)}
+  .lab-rail .fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+  .charts{grid-template-columns:minmax(0,1fr)}
+  .gate-wrap{grid-template-columns:minmax(0,1fr)}
+  .mech2,.grid2,.grid3{grid-template-columns:minmax(0,1fr)}
 }
-/* 모바일 */
 @media (max-width:640px){
   body{font-size:13.5px}
-  .bar-inner{padding:0 16px;gap:12px}
-  .nav a{padding:6px 9px;font-size:12.5px}
-  .hero-inner{padding:36px 16px 34px}
-  .hero .lede{font-size:14px;margin-top:14px}
-  .hero .notice{margin-top:24px;padding:15px 16px 15px 17px;font-size:12px}
-  main{padding:18px 16px 56px;gap:16px}
-  .panel{padding:20px 18px 22px;border-radius:var(--r)}
-  .workbench,.aux{border-radius:var(--r)}
-  .rail,.stage{padding:18px 16px 20px}
-  #g-light,#g-inj,#g-pat,#g-imm,#g-meal{grid-template-columns:minmax(0,1fr)}
-  .scen{grid-template-columns:minmax(0,1fr)}
-  .scen .btn{border-left:0;border-top:1px solid var(--rule)}
-  .scen .btn:first-child{border-top:0}
-  .ctrlrow{gap:7px}
-  .keys{gap:12px;font-size:11px;flex-wrap:wrap;white-space:normal}
-  .chartbox{height:280px}
-  .chartbox.sm{height:176px}
-  #viewer{height:286px}
-  .info::after{width:min(248px,calc(100vw - 48px))}
-  th,td{padding-left:6px;padding-right:6px}
-  th{font-size:10px;white-space:normal;line-height:1.35}
-  td{font-size:11.5px;white-space:nowrap}
-  td:first-child{white-space:normal;font-size:11.5px;line-height:1.45}
+  .bar-inner{padding:0 15px;gap:10px}
+  .nav a{padding:6px 8px;font-size:12.5px}
+  .hero-inner{padding:34px 15px 32px}
+  main{padding:0 15px 56px}
+  section.band{padding-top:32px}
+  .sec-head h2{font-size:19px}
+  .panel{padding:19px 17px;border-radius:var(--r)}
+  .lab{border-radius:var(--r)}
+  .lab-rail,.lab-main{padding:17px 15px}
+  .lab-bar{padding:0 14px}
+  .lab-rail .fieldgrid{grid-template-columns:minmax(0,1fr)}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .monitors{grid-template-columns:minmax(0,1fr)}
+  .chartbox{height:215px}
+  .mon .num{font-size:26px}
+  .result table{min-width:540px}
+  .scrollhint{display:block;margin:0;padding:9px 12px;border-top:1px solid var(--rule-soft);
+    font-size:11px;color:var(--navy-300);background:var(--paper-2)}
+  .result th,.result td{white-space:nowrap}
+  .result th,.result td{padding-left:9px;padding-right:9px}
+  .result th{font-size:10px;white-space:normal}
+  .result td{font-size:11.5px}
+  .result td:first-child{font-size:12px;padding-left:20px}
   summary{padding:12px 38px 12px 14px;font-size:12.5px}
   details>*:not(summary){margin-left:14px;margin-right:14px}
-  .flow{font-size:11.5px}
+  .clock{gap:10px}
 }
 @media (max-width:420px){
-  .brand{font-size:12px}
-  .brand span{max-width:92px}
-  .nav a{padding:6px 7px;font-size:12px}
+  .brand span{max-width:80px}
+  .nav a{padding:6px 6px;font-size:11.5px}
 }
 </style>
 </head>
@@ -459,818 +462,1559 @@ td{word-break:keep-all;overflow-wrap:break-word}
 
 <header class="topbar">
   <div class="bar-inner">
-    <a class="brand" href="#top"><span>광유전학 1형 당뇨 시뮬레이터</span></a>
+    <a class="brand" href="#top"><span>광유전학 1형 당뇨병 치료 시뮬레이터</span></a>
     <nav class="nav">
-      <a href="#sim">혈당 곡선</a>
-      <a href="#mech">단백질</a>
-      <a href="#docs">계산식</a>
+      <a href="#intro">소개</a>
+      <a href="#how">치료 원리</a>
+      <a href="#lab">가상 실험실</a>
+      <a href="#model">모델</a>
+      <a href="#refs">참고문헌</a>
     </nav>
   </div>
 </header>
 
 <section class="hero" id="top">
   <div class="hero-inner">
-    <h1>광유전학 1형 당뇨 시뮬레이터</h1>
-    <p class="lede">빛 자극으로 인슐린을 분비시키는 방식과 피하 인슐린 주사 방식의 혈당 곡선을 같은 조건에서 비교합니다. Δt = 1분, 전진 오일러법, 0~360분.</p>
+    <span class="eyebrow">VIRTUAL BIOLOGY LAB</span>
+    <h1>빛으로 인슐린을 켜다<br>광유전학 1형 당뇨병 치료 시뮬레이터</h1>
+    <p class="lede">포도당과 청색광이 <b>동시에</b> 있을 때만 인슐린 유전자를 켜는 GBOI 시스템을,
+      사람 1형 당뇨병 혈당 모델(Hovorka 2004) 위에서 시간에 따라 계산합니다.
+      광원을 직접 켜고 주사량을 조절하면서 두 방식의 혈당 곡선을 비교해 보세요.</p>
     <div class="notice">
       <b>이 시뮬레이터는 교육용 모델입니다.</b>
-      광유전학과 인슐린 주사의 혈당 조절 <b>원리를 비교</b>하기 위해 만든 수학적 모델이며,
-      실제 환자의 혈당 변화나 치료 효과를 예측하는 프로그램이 아닙니다.
-      그래프에서 광유전학이 주사보다 효과적으로 보이더라도 실제 환자에게 같은 결과가 나타난다고 판단할 수 없습니다.
-      계산 결과는 설정한 수학적 조건과 가정값에 따라 달라집니다.
-      <b>인슐린 주사는 임상에서 검증된 표준 치료법이지만, 광유전학을 이용한 인슐린 분비 조절은 아직 세포·동물 수준의 연구 단계입니다.</b>
+      실제 환자의 혈당을 예측하거나 치료 효과를 입증하는 임상 도구가 아니라,
+      광유전학적 인슐린 조절 원리와 혈당 변화의 관계를 이해하기 위해 만든 수학적 모델입니다.
+      <b>광유전학 수치는 대부분 생쥐 또는 시험관 내 세포 배양에서 얻은 값이고, 혈당 모델은 사람 생리를 기반으로 합니다.</b>
+      서로 다른 종의 데이터를 결합한 것이므로 종간 차이와 약동학적 차이가 충분히 반영되지 않습니다.
+      그래프에서 한쪽이 더 좋아 보이더라도 임상적 우열로 해석할 수 없습니다.
     </div>
   </div>
 </section>
 
 <main>
 
-  <!-- ─────────── 워크벤치: 조작부 + 혈당 곡선 ─────────── -->
-  <section class="workbench surface" id="sim">
+<!-- ══════════════ SECTION 1. INTRODUCTION ══════════════ -->
+<section class="band" id="intro">
+  <div class="sec-head">
+    <span class="sec-tag">SECTION 1 · INTRODUCTION</span>
+    <h2>탐구 소개</h2>
+    <p>1형 당뇨병은 T세포 매개 자가면역으로 인슐린을 만드는 β세포가 파괴되어
+      인슐린 분비가 부족해지고 고혈당이 발생하는 질환입니다. 이 탐구는 "빛으로 인슐린 공급을
+      조절할 수 있다면 혈당은 어떻게 달라질까"를 수학적으로 따져 봅니다.</p>
+  </div>
 
-    <aside class="rail">
-      <h2>조작부</h2>
-
-      <h3>광 자극 설정</h3>
-      <div class="sl">
-        <div class="top"><span class="nm">점등 방식</span></div>
-        <select id="lightMode">
-          <option value="cont">연속 조사</option>
-          <option value="duty">간헐 자극 (ON/OFF 반복)</option>
-          <option value="pulse">단일 펄스 (매 분 1회)</option>
-        </select>
-        <div class="src">Zhang 2017 = 연속 30분 / Ye 2011 = 간헐</div>
+  <div class="grid3">
+    <div class="panel">
+      <h3>광유전학이란</h3>
+      <p>"빛(opto) + 유전학(genetics)"의 결합으로, <b>빛에 반응하는 단백질을 유전적으로 도입해
+        살아 있는 세포를 정밀하게 조절하는 기술</b>입니다.</p>
+      <p>2005년 Boyden 등이 ChR2를 뉴런에 발현시켜 단일 구성요소 광유전학 시스템을 처음 시연했고,
+        'Optogenetics'라는 용어는 그 이듬해인 2006년 Deisseroth 그룹이 제안했습니다.</p>
+      <div class="note" style="margin-top:12px">
+        <b>출처에 따라 연도가 다릅니다.</b> Deisseroth 본인의 회고에는 "1년 뒤에 이 새 단어를
+        제안했다"고 기술되어 있지만, Tan et al. 2022 본문은 "용어가 2005년에 처음 만들어졌다"고
+        서술합니다. 인용할 때는 어느 쪽 출처를 쓰는지 밝혀야 합니다.
       </div>
-      <div id="g-light"></div>
-
-      <h3>주사 설정</h3>
-      <div id="g-inj"></div>
-
-      <h3>환자 설정</h3>
-      <div id="g-pat"></div>
-
-      <h3>자가면역 설정 <span class="info" data-tip="1형 당뇨는 면역세포가 자기 췌장 β세포를 공격하는 자가면역질환입니다. 아래 감소율은 실제 환자 수치가 아니라 가상으로 설정한 값입니다.">i</span></h3>
-      <div class="sl">
-        <div class="top"><span class="nm">면역 공격 강도</span></div>
-        <select id="immune">
-          <option value="none">없음 (β세포 유지)</option>
-          <option value="weak">약함</option>
-          <option value="strong">강함</option>
-        </select>
-        <div class="src">가상값 — 실제 환자 수치 아님</div>
-      </div>
-      <div id="g-imm"></div>
-
-      <h3>식사 설정</h3>
-      <div id="g-meal"></div>
-
-      <button class="btn" id="reset" style="width:100%;margin-top:6px">기본값으로 되돌리기</button>
-    </aside>
-
-    <div class="stage">
-      <div class="stage-head">
-        <h2>혈당 곡선 비교</h2>
-        <div class="scen">
-          <button class="btn on" data-f="2.0">보수적 f<sub>max</sub>=2.0<small>Chen 2024</small></button>
-          <button class="btn on" data-f="3.5">대표값 f<sub>max</sub>=3.5<small>Zhang 2017</small></button>
-          <button class="btn on" data-f="5.0">낙관적 f<sub>max</sub>=5.0<small>Reinbothe 2014</small></button>
-        </div>
-        <div class="ctrlrow">
-          <button class="btn on" id="tgOverlay">세 시나리오 동시 표시</button>
-          <button class="btn on" id="tgBand">불확실성 밴드</button>
-        <div class="keys">
-          <em class="d" style="color:var(--ctrl)"><i></i><span>대조군(식사만)</span></em>
-          <em style="color:var(--inj)"><i></i><span>주사</span></em>
-          <em style="color:var(--opt)"><i></i><span>광유전학</span></em>
-        </div>
-        </div>
-      </div>
-      <div class="chartbox"><canvas id="cG" class="chart"></canvas></div>
-      <div class="interp" id="interp"></div>
-      <div class="sumblock">
-        <h2>요약</h2>
-        <table id="tbl"></table>
-        <div class="warn" id="vwarn"></div>
-      </div>
+      <div class="src">Tan P, He L, Huang Y, Zhou Y, <i>Physiol Rev</i> 2022 · Gholami Pourbadie &amp; Sayyah, <i>Iran Biomed J</i> 2018</div>
     </div>
 
-  </section>
-
-  <!-- ─────────── 보조 그래프 3단 ─────────── -->
-  <section class="aux" id="signals">
-    <div class="auxitem">
-      <h2>혈중 인슐린</h2>
-      <div class="chartbox sm"><canvas id="cI" class="chart"></canvas></div>
-    </div>
-    <div class="auxitem">
-      <h2>cAMP 상대값</h2>
-      <div class="chartbox sm"><canvas id="cC" class="chart"></canvas></div>
-      <div class="vcap">빛이 켜지면 bPAC가 cAMP를 만들고, 빛을 꺼도 τ=23초에 걸쳐 서서히 줄어듭니다.</div>
-    </div>
-    <div class="auxitem">
-      <h2>기능성 β세포 비율</h2>
-      <div class="chartbox sm"><canvas id="cB" class="chart"></canvas></div>
-      <div class="vcap">면역세포의 공격으로 β세포가 줄면 빛을 쪼여도 인슐린이 덜 나옵니다.
-        주사 인슐린은 세포와 무관하므로 영향을 받지 않습니다.
-        <b>감소율은 실제 환자 수치가 아닌 가상값</b>입니다.</div>
-    </div>
-  </section>
-
-  <!-- ─────────── 단백질 뷰어 ─────────── -->
-  <section class="panel" id="mech">
-    <h2>광유전학 단백질과 작동 원리</h2>
-
-    <div class="mech">
-      <div class="on">
-        <h4>bPAC <span class="chip chip-use">이 시뮬레이터가 쓰는 방식</span></h4>
-        빛 → <b>bPAC 활성화</b> → <b>cAMP 증가</b> → <b>포도당 자극에 의한 인슐린 분비 증폭</b><br>
-        빛 자체가 분비를 일으키는 것이 아니라, 포도당이 이미 분비를 자극하고 있을 때 그 분비를
-        <b>증폭</b>합니다. 계산식의 f<sub>max</sub>(분비 배수)와 G/(G+150)(포도당 의존성)이 이 원리를 나타냅니다.
-        <br><small style="color:var(--muted)">bPAC = Beggiatoa 광활성화 아데닐산 고리화효소 · Stierl 2011</small>
-      </div>
-      <div>
-        <h4>ChR2 <span class="chip chip-alt">다른 방식 (참고)</span></h4>
-        빛 → <b>양이온 통로 개방</b> → <b>막 탈분극 및 Ca²⁺ 신호 변화</b> → <b>인슐린 분비 촉진</b><br>
-        통로를 열어 전기적으로 세포를 흥분시키는 방식이라 작동 원리가 bPAC와 다릅니다.
-        <b>이 시뮬레이터의 계산식에는 쓰이지 않습니다.</b> Reinbothe 2014의 f<sub>max</sub>=5.0 시나리오만
-        ChR2 실험에서 나온 값입니다.
-        <br><small style="color:var(--muted)">ChR2 = 채널로돕신-2 · Williams arXiv:1304.5635</small>
-      </div>
+    <div class="panel">
+      <h3>기존 치료의 한계</h3>
+      <p><b>주사</b> — 용량 조절이 부정확합니다. 과다 투여는 치명적 저혈당을 유발할 수 있어
+        엄격히 피해야 합니다. 잦은 주사로 순응도가 떨어지고 미생물 오염·국소 조직 괴사·신경 손상
+        위험이 있습니다.</p>
+      <p><b>펌프</b> — 주입 세트와 캐뉼라가 약한 고리입니다. 캐뉼라의 부분·완전 폐색, 꼬임,
+        이탈·누출, 저장 용기 누출, 캐뉼라 내 인슐린 침전이 보고되며, 폐색이 있어도 펌프 경보가
+        울리지 않을 수 있습니다. 한 세트를 한 부위에 착용하는 기간은 약 3일을 넘기기 어렵습니다.</p>
+      <div class="src">Yu et al., <i>Mol Ther</i> 2022 서론 · Deiss et al., <i>Diabetes Technol Ther</i> 2016</div>
     </div>
 
-    <div class="tabs" id="pdbTabs"></div>
-    <div id="viewer"></div>
-    <div class="flow">이 모델: 빛이 <b>bPAC</b>를 켜면 → cAMP가 늘어 <b>인슐린</b> 분비가 증폭되고 → <b>인슐린 수용체</b>에 붙는다.</div>
-    <div class="vcap" id="pdbCap"></div>
-  </section>
-
-  <!-- ─────────── 수식 / 가정 / 출처 ─────────── -->
-  <section class="panel" id="docs">
-    <h2>계산식 · 가정 · 출처</h2>
-
-    <details open>
-      <summary>매 1분마다 계산하는 순서</summary>
-      <ol class="refs" style="color:var(--text)">
-        <li><b>식사 포도당 흡수 (두 방식 공통)</b> — dRa1/dt = −(Ra1 − AG·uCHO)/tmaxG, dRa/dt = −(Ra − Ra1)/tmaxG</li>
-        <li><b>A. 광유전학</b> — A = L/(L + K<sub>0.5</sub>), d[cAMP]/dt = (A·cAMP<sub>max</sub> − [cAMP])/τ<sub>cAMP</sub>,
-            ISR = ISR<sub>base</sub>·(1 + (f<sub>max</sub>−1)·[cAMP]/cAMP<sub>max</sub>)·G/(G + 150)·<b>β(t)</b>
-            <br><span style="color:var(--muted)">A는 bPAC 활성도입니다. β(t) = β₀·e<sup>−kt</sup>는 자가면역으로 남은 기능성 β세포 비율이며
-            <b>가상값</b>입니다. 주사 경로에는 곱하지 않습니다.</span></li>
-        <li><b>B. 주사</b> — dS1/dt = u − S1/tmaxI, dS2/dt = (S1 − S2)/tmaxI, dI/dt = S2/(VI·tmaxI) − ke·I</li>
-        <li><b>인슐린 작용 지연 (공통)</b> — dX/dt = −p2·X + p2·S<sub>I</sub>·I</li>
-        <li><b>혈당 갱신 (공통)</b> — dG/dt = −(SG + X)·G + SG·Gb + Ra/(V·체중)</li>
-      </ol>
-      <p class="refs">ISR 식 마지막 항 G/(G+150)이 포도당 의존성, 즉 저혈당 안전장치입니다. 혈당이 낮아지면 빛을 계속 켜도 분비가 줄어듭니다.</p>
-    </details>
-
-    <details>
-      <summary>고정 상수 (코드에 상수로 선언)</summary>
-      <table style="margin-top:6px">
-        <tr><th>기호</th><th>값</th><th>의미</th><th>출처</th></tr>
-        <tr><td>k12</td><td>0.066 min⁻¹</td><td>포도당 구획 간 이동률</td><td rowspan="12">Cairoli et al. 2020</td></tr>
-        <tr><td>ke</td><td>0.138 min⁻¹</td><td>인슐린 제거율</td></tr>
-        <tr><td>VI</td><td>0.12 × 체중</td><td>인슐린 분포용적</td></tr>
-        <tr><td>ka1 / kb1</td><td>0.006 / 0.0034</td><td>인슐린 작용 (수송)</td></tr>
-        <tr><td>ka2 / kb2</td><td>0.06 / 0.056</td><td>인슐린 작용 (처리)</td></tr>
-        <tr><td>ka3 / kb3</td><td>0.03 / 0.024</td><td>인슐린 작용 (간 포도당 생성 억제)</td></tr>
-        <tr><td>AG</td><td>0.8</td><td>탄수화물 생체이용률</td></tr>
-        <tr><td>tmaxG</td><td>40 min</td><td>포도당 흡수 최대 시간</td></tr>
-        <tr><td>tmaxI</td><td>55 min</td><td>피하 인슐린 흡수 최대 시간</td></tr>
-        <tr><td>EGP0</td><td>0.0161 × 체중</td><td>기저 내인성 포도당 생성</td></tr>
-        <tr><td>F01</td><td>0.0097 × 체중</td><td>인슐린 비의존 포도당 소비</td></tr>
-        <tr><td>ub</td><td>0.0555 U/min</td><td>기저 인슐린 주입률</td></tr>
-        <tr><td>SG</td><td>0.02 min⁻¹</td><td>포도당 효과성</td><td rowspan="3">Liu et al. 2019</td></tr>
-        <tr><td>p2</td><td>0.02 min⁻¹</td><td>인슐린 작용 지연</td></tr>
-        <tr><td>V</td><td>0.9 dL/kg</td><td>포도당 분포용적</td></tr>
-        <tr><td>τ<sub>cAMP</sub></td><td>23 ± 2 s</td><td>cAMP 축적 시간상수</td><td rowspan="3">Stierl et al. 2011</td></tr>
-        <tr><td>K<sub>0.5</sub></td><td>3.7 ± 0.4 μW/mm²</td><td>빛 세기 반포화 상수</td></tr>
-        <tr><td>빛/어둠 활성비</td><td>약 300배</td><td>어두울 때 대비 bPAC 활성</td></tr>
-        <tr><td>τ<sub>off</sub> (ChR2)</td><td>약 11 ms</td><td>채널 닫힘 시간상수</td><td>Williams, arXiv:1304.5635</td></tr>
-      </table>
-      <p class="refs">ChR2의 τ<sub>off</sub> = 11 ms는 1분 단위 계산에서 사실상 0이므로, 빛 ON/OFF는 즉시 반영되는 것으로 단순화했습니다. 이 단순화의 근거로 값만 표에 남깁니다.</p>
-    </details>
-
-    <details>
-      <summary>사양서에 없어서 직접 정한 값 — 보고서에 반드시 밝힐 것</summary>
-      <ul class="refs">
-        <li><b>조직 투과율 (기본 0.74%)</b> — 광 세기 슬라이더는 피부 표면 단위(mW/cm²)인데 K<sub>0.5</sub>는 세포 표면 단위(μW/mm²)입니다. 50 mW/cm²를 그대로 넣으면 500 μW/mm²로 K<sub>0.5</sub>의 135배라 A가 항상 1에 붙어 슬라이더가 무의미해집니다. 그래서 표면에서 세포까지의 감쇠를 투과율로 두었고, 기본값은 50 mW/cm²에서 A = 0.5가 되도록 잡았습니다. <b>문헌값이 아닌 가정값</b>이며 슬라이더로 바꿔볼 수 있습니다.</li>
-        <li><b>ISR<sub>base</sub></b> — 사양서에 수치가 없습니다. 빛을 끈 상태에서 초기 혈당일 때의 분비량이 기저 주입률 ub와 같아지도록 맞췄습니다. 세 방식이 똑같은 인슐린 상태에서 출발해야 비교가 공정하기 때문입니다.</li>
-        <li><b>Gb</b> — 초기 혈당이 t=0에서 변하지 않도록 Gb = G₀·(SG + X₀)/SG로 역산했습니다. 기저 인슐린이 깔린 상태에서 환자가 초기 혈당에 머물러 있다는 뜻입니다.</li>
-        <li><b>cAMP<sub>max</sub> = 1</b> — ISR 식에 [cAMP]/cAMP<sub>max</sub> 비율로만 들어가므로 상대값 1로 두었습니다. 그래프의 cAMP는 0~1 상대값입니다.</li>
-        <li><b>기저 인슐린 처리</b> — 대조군과 주사 방식은 ub를 피하 경로로 계속 받고, 광유전학은 ub 대신 빛을 받는 세포가 분비를 담당합니다. 대조군은 "기저 인슐린만, 식사 보정 없음"입니다.</li>
-        <li><b>cAMP는 1초 간격으로 계산</b> — τ<sub>cAMP</sub> = 23초라 1분 간격 오일러법은 발산합니다(Δt/τ = 2.6). 빛과 cAMP만 1초 간격 내부 루프로 계산하고 그 분의 평균을 ISR에 넣습니다. ON/OFF 시간이 초 단위이므로 이 방식이 점등 주기도 정확히 반영합니다. 혈당·인슐린 본체는 사양서대로 1분 간격입니다.</li>
-        <li><b>자가면역에 의한 β세포 감소 — 전부 가상값</b> — 면역 공격 강도(없음 / 약함 k=0.0008 / 강함 k=0.0025)와
-            β(t) = β₀·e<sup>−kt</sup> 식은 <b>논문에서 가져온 값이 아니라 이 탐구를 위해 임의로 정한 가상값</b>입니다.
-            실제 β세포 파괴는 수개월~수년에 걸쳐 일어나지만, 6시간 창에서 눈에 보이도록 시간을 압축했습니다.
-            빛에 의한 분비 ISR에만 β(t)를 곱하고 주사 인슐린에는 곱하지 않았는데, 주사한 인슐린은
-            살아 있는 세포가 없어도 작용하기 때문입니다. 이 차이가 광유전학이 자가면역 자체를
-            해결하지 못한다는 한계를 보여줍니다.</li>
-        <li><b>β₀가 100% 미만이면 출발점이 달라집니다</b> — ISR<sub>base</sub>는 β=100%에서 기저 주입률과 같아지도록
-            맞춘 값이라, β₀를 낮추면 광유전학 쪽만 기저 인슐린이 적은 상태로 시작합니다.
-            세포가 적으면 분비도 적다는 뜻이라 의도한 동작이지만, 세 방식의 출발점을 똑같이 두고
-            비교하려면 β₀를 100%로, 면역 공격을 "없음"으로 두세요.</li>
-        <li><b>쓰이지 않은 상수</b> — k12, ka1~kb3, EGP0, F01은 Hovorka 모델 상수입니다. 사양서의 계산 순서 1~5단계는 Bergman 계열 식이라 이 상수들을 쓰지 않습니다. 지시대로 코드에 선언하고 출처만 달아두었습니다.</li>
+    <div class="panel">
+      <h3>이 실험실에서 할 수 있는 것</h3>
+      <ul class="list">
+        <li><b>광원을 켜고 끄면서</b> 인슐린 공급원이 언제 활성화되는지 관찰합니다.</li>
+        <li><b>주사량을 조절해</b> 피하 흡수 2구획을 거친 인슐린 농도 변화를 봅니다.</li>
+        <li><b>같은 환자·같은 식사 조건</b>에서 두 방식의 혈당 곡선을 겹쳐 비교합니다.</li>
+        <li><b>목표 혈당 도달 여부</b>와 <b>저혈당 기준 도달 여부</b>를 확인합니다.</li>
+        <li>매 1분마다 상태변수가 갱신되는 과정을 <b>시작·일시정지·재개·초기화</b>로 제어합니다.</li>
       </ul>
-    </details>
+    </div>
+  </div>
 
-    <details>
-      <summary>출처</summary>
-      <ul class="refs">
-        <li>Cairoli F, Fenu G, Pellegrino FA, Salvato E. Model Predictive Control of Glucose Concentration Based on Signal Temporal Logic Specifications with Unknown-Meals Occurrence. <i>Cybernetics and Systems</i> 2020;51(4):426-441. doi:10.1080/01969722.2020.1758463</li>
-        <li>Liu C, Vehí J, Avari P, et al. Long-Term Glucose Forecasting Using a Physiological Model and Deconvolution of the Continuous Glucose Monitoring Signal. <i>Sensors</i> 2019;19:4338. doi:10.3390/s19194338</li>
-        <li>Cobelli C, Dalla Man C. Minimal and Maximal Models to Quantitate Glucose Metabolism. <i>J Diabetes Sci Technol</i> 2022;16(5):1270-1298. doi:10.1177/19322968211015268</li>
-        <li>Gillis R, Palerm CC, Zisser H, et al. Glucose Estimation and Prediction through Meal Responses Using Ambulatory Subject Data. <i>J Diabetes Sci Technol</i> 2007;1(6):825-833.</li>
-        <li>Liu C, Vehí J, Oliver N, et al. Enhancing Blood Glucose Prediction with Meal Absorption and Physical Exercise Information. arXiv:1901.07467</li>
-        <li>Stierl M, et al. Light Modulation of Cellular cAMP by a Small Bacterial Photoactivated Adenylyl Cyclase, bPAC, of the Soil Bacterium <i>Beggiatoa</i>. <i>J Biol Chem</i> 2011;286(2):1181-1188. doi:10.1074/jbc.M110.185496</li>
-        <li>Zhang F, Tzanakakis ES. Optogenetic regulation of insulin secretion in pancreatic β-cells. <i>Scientific Reports</i> 2017;7:9357. doi:10.1038/s41598-017-09937-0</li>
-        <li>Chen J, Stoukides D, Tzanakakis ES. Light-Mediated Enhancement of Glucose-Stimulated Insulin Release of Optogenetically Engineered Human Pancreatic Beta-Cells. <i>ACS Synth Biol</i> 2024;13(3):825-836. doi:10.1021/acssynbio.3c00653</li>
-        <li>Reinbothe TM, et al. Optogenetic control of insulin secretion in intact pancreatic islets with β-cell-specific expression of Channelrhodopsin-2. <i>Islets</i> 2014;6:e28095. doi:10.4161/isl.28095</li>
-        <li>Maharwal et al. <i>J Biophotonics</i> 2026. doi:10.1002/jbio.202500232</li>
-        <li>Deng X, et al. Optogenetic therapeutic strategies for diabetes mellitus. <i>Journal of Diabetes</i> 2024;16(6):e13557. doi:10.1111/1753-0407.13557</li>
-        <li>Williams JC, et al. Computational Modeling of Channelrhodopsin-2 Photocurrent Characteristics. arXiv:1304.5635</li>
-        <li>구조 데이터 — RCSB PDB: 6EID (ChR2), 4INS (인슐린), 6SOF (인슐린 수용체), 5X4U (OaPAC) · AlphaFold Protein Structure Database</li>
-      </ul>
-    </details>
-  </section>
+  <div class="panel" style="margin-top:16px">
+    <h3>두 방식은 인슐린이 들어오는 경로가 다릅니다</h3>
+    <div class="mech2">
+      <div class="a">
+        <h4>광유전학 <span class="chip chip-opto">이식된 설계 세포</span></h4>
+        빛에 반응하는 유전자 회로를 넣은 세포를 <b>알긴산 캡슐</b>에 담아 피하에 이식하고,
+        외부에서 빛을 쬐어 인슐린을 공급합니다. 폐루프 형태에서는 혈당 센서가 빛을 제어합니다.
+        분비된 인슐린은 <b>세포에서 바로 혈액으로</b> 들어갑니다.
+      </div>
+      <div class="b">
+        <h4>인슐린 주사 <span class="chip chip-inject">피하 볼루스</span></h4>
+        피하 조직에 인슐린을 주사하면 <b>두 개의 흡수 구획(S1 → S2)</b>을 차례로 거쳐
+        혈액으로 들어갑니다. 이 과정에 걸리는 시간이 <b>t<sub>max,I</sub> = 55분</b>이며,
+        한 번 주사하면 되돌릴 수 없습니다.
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px">
+      <b>중요한 설계상의 구분</b> — Hovorka 모델의 S1, S2는 <b>피하에 주사된 인슐린</b>의 흡수 과정을
+      나타내는 구획입니다. 광유전학 세포가 분비한 인슐린이 피하 주사와 같은 흡수 과정을 거친다고
+      단정할 수 없으므로, 이 시뮬레이터는 광유전학 분비를 <b>혈중 인슐린 유입량 U<sub>I</sub>에 직접
+      반영</b>하는 방식을 택했습니다.
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SECTION 2. HOW IT WORKS ══════════════ -->
+<section class="band" id="how">
+  <div class="sec-head">
+    <span class="sec-tag">SECTION 2 · HOW IT WORKS</span>
+    <h2>치료 원리</h2>
+    <p>기준 시스템은 <b>GBOI</b>(Glucose–Blue Light AND Gate)입니다.
+      포도당과 청색광이 <b>모두</b> 있을 때만 인슐린 유전자 발현이 켜집니다.</p>
+  </div>
+
+  <div class="panel">
+    <h3>인슐린이 만들어지기까지</h3>
+    <div class="steps" id="steps">
+      <div class="step" data-s="1"><div class="n">1</div><h4>포도당 증가</h4>
+        <p>식사 후 혈당이 올라갑니다.</p></div>
+      <div class="step" data-s="2"><div class="n">2</div><h4>포도당 신호 감지</h4>
+        <p>이식된 설계 세포의 GIP 프로모터가 포도당 의존적으로 활성화됩니다.</p></div>
+      <div class="step" data-s="3"><div class="n">3</div><h4>청색광 조사</h4>
+        <p>외부 광원이 피부를 통해 청색광을 보냅니다.</p></div>
+      <div class="step" data-s="4"><div class="n">4</div><h4>AND 게이트 통과</h4>
+        <p>빛과 포도당 신호가 함께 있어야 인슐린 유전자 발현이 유도됩니다.</p></div>
+      <div class="step" data-s="5"><div class="n">5</div><h4>합성·분비</h4>
+        <p>인슐린이 새로 만들어져 분비됩니다. 전사·번역에 시간이 걸립니다.</p></div>
+      <div class="step" data-s="6"><div class="n">6</div><h4>혈당 감소</h4>
+        <p>혈중 인슐린이 늘면서 혈당이 내려갑니다.</p></div>
+    </div>
+    <div class="note" style="margin-top:16px">
+      <b>GBOI는 전사 유도형입니다.</b> 빛을 켠다고 인슐린이 즉시 대량 분비되지 않습니다.
+      유전자 발현과 단백질 합성에 시간이 필요합니다. 반대로 <b>빛을 끄면 새로운 발현 신호가
+      중단되는 것</b>이지, 이미 합성된 인슐린이 즉시 사라진다는 뜻이 아닙니다.
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <h3>AND 게이트 — 직접 켜 보세요</h3>
+    <div class="gate-wrap">
+      <div class="gate-vis">
+        <svg viewBox="0 0 520 260" role="img" aria-label="GBOI AND 게이트 회로 모식도">
+          <defs>
+            <linearGradient id="beamG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4db8f0" stop-opacity=".62"/>
+              <stop offset="100%" stop-color="#4db8f0" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- 입력 1: 포도당 -->
+          <g id="gIn">
+            <circle cx="66" cy="74" r="25" fill="#2a2016" stroke="#4a3b27" stroke-width="1.5"/>
+            <text x="66" y="79" text-anchor="middle" font-size="19" fill="#6b5a3f">G</text>
+            <text x="66" y="122" text-anchor="middle" font-size="11" fill="#7f99b5">포도당</text>
+          </g>
+          <!-- 입력 2: 청색광 -->
+          <g id="lIn">
+            <circle cx="66" cy="182" r="25" fill="#10243a" stroke="#1d3a57" stroke-width="1.5"/>
+            <text x="66" y="187" text-anchor="middle" font-size="19" fill="#3d6287">L</text>
+            <text x="66" y="230" text-anchor="middle" font-size="11" fill="#7f99b5">청색광</text>
+          </g>
+          <!-- 배선 -->
+          <path id="wG" d="M96 74 H190 V116 H214" fill="none" stroke="#2c3f55" stroke-width="2.5" stroke-linecap="round"/>
+          <path id="wL" d="M96 182 H190 V144 H214" fill="none" stroke="#2c3f55" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- AND 게이트 몸체 -->
+          <path id="gateBody" d="M216 86 H262 A44 44 0 0 1 262 174 H216 Z"
+                fill="#13253c" stroke="#2c3f55" stroke-width="2"/>
+          <text x="240" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#5d7b9c">AND</text>
+          <!-- 출력 배선 -->
+          <path id="wOut" d="M306 130 H352" fill="none" stroke="#2c3f55" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- 출력: 인슐린 유전자 -->
+          <g id="oOut">
+            <rect id="oBox" x="352" y="100" width="132" height="60" rx="9"
+                  fill="#14243a" stroke="#2c3f55" stroke-width="1.5"/>
+            <text x="418" y="125" text-anchor="middle" font-size="11.5" fill="#5d7b9c">UAS–Insulin</text>
+            <text id="oTxt" x="418" y="145" text-anchor="middle" font-size="13" font-weight="700" fill="#3d6287">OFF</text>
+          </g>
+          <!-- 광선 -->
+          <g id="beam" opacity="0">
+            <path d="M40 150 L92 150 L104 240 L28 240 Z" fill="url(#beamG)"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="gate-ctl">
+        <div class="gate-row">
+          <span class="lbl">포도당</span>
+          <button class="btn sw on" id="gateG" aria-pressed="true">고혈당</button>
+        </div>
+        <div class="gate-row">
+          <span class="lbl">청색광</span>
+          <button class="btn sw" id="gateL" aria-pressed="false">OFF</button>
+        </div>
+        <div class="gate-out" id="gateOut">
+          <div class="big">인슐린 발현 OFF</div>
+          <div class="sm">새로운 인슐린 생산 신호가 없습니다.</div>
+        </div>
+      </div>
+    </div>
+
+    <table class="truth" id="truth">
+      <tr><th>조건</th><th>포도당</th><th>청색광</th><th>인슐린 유전자 발현</th></tr>
+      <tr data-g="1" data-l="1"><td>둘 다 있음</td><td><span class="tval y">ON</span></td><td><span class="tval y">ON</span></td><td><span class="tval y">ON</span></td></tr>
+      <tr data-g="1" data-l="0"><td>포도당만</td><td><span class="tval y">ON</span></td><td><span class="tval n">OFF</span></td><td><span class="tval n">OFF</span></td></tr>
+      <tr data-g="0" data-l="1"><td>빛만</td><td><span class="tval n">OFF</span></td><td><span class="tval y">ON</span></td><td><span class="tval n">OFF</span></td></tr>
+      <tr data-g="0" data-l="0"><td>둘 다 없음</td><td><span class="tval n">OFF</span></td><td><span class="tval n">OFF</span></td><td><span class="tval n">OFF</span></td></tr>
+    </table>
+
+    <div class="note" style="margin-top:14px">
+      <b>발현 OFF는 "인슐린이 사라진다"는 뜻이 아닙니다.</b> 새로운 인슐린 생산 신호가 중단된다는
+      의미이며, 이미 합성되어 혈액에 들어간 인슐린은 자기 소거 속도(k<sub>e</sub>)에 따라 천천히 줄어듭니다.
+      빛 단독으로는 켜지지 않는다는 점이 <b>저혈당을 막는 안전 장치</b>라는 것이 논문의 설계 의도입니다.
+    </div>
+    <div class="src">Li et al., <i>Front Bioeng Biotechnol</i> 11:1052607 (2023) — 서론 및 논의</div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <h3>설계 세포가 인슐린을 내보내는 방식은 하나가 아닙니다</h3>
+    <div class="mech2">
+      <div class="a">
+        <h4>유전자 발현 유도형 <span class="chip chip-opto">이 시뮬레이터의 기준</span></h4>
+        빛(과 포도당)이 인슐린 유전자의 <b>전사</b>를 켭니다. 인슐린을 <b>새로 합성·분비</b>하므로
+        반응이 느립니다. <b>GBOI</b>(Li 2023), <b>FAID</b>(Yu 2022)가 여기에 해당합니다.
+        <br><span class="src" style="display:block">정상 β세포가 저장-방출 방식으로 제때 분비하는 것과 달리,
+        전사 수준에서 조절되는 세포는 혈당 상승 후 합성·분비에 더 시간이 걸릴 수 있다고 저자들이 직접 지적합니다.</span>
+      </div>
+      <div class="b">
+        <h4>과립 방출 유도형 <span class="chip chip-soft">다른 방식 (참고)</span></h4>
+        세포 안에 <b>이미 만들어져 저장된 인슐린 소포</b>의 방출을 빛이 유도합니다. 반응이 빠릅니다.
+        <b>GLOW</b>(Maity 2024), <b>멜라놉신 기반 iβ 세포</b>(Mansouri 2021)가 여기에 해당합니다.
+        <br><span class="src" style="display:block">같은 수준의 분비량을 얻는 데 전사 기반 시스템은 약 6시간 조사가
+        필요했던 반면, iβ 세포는 청색광 15분으로 충분했습니다 (Mansouri 2021, 세포 배양).</span>
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px">
+      <b>"모든 인공 설계 세포가 빛을 받으면 인슐린을 새로 합성한다"고 일반화하면 안 됩니다.</b>
+      이 시뮬레이터는 전사 유도형인 GBOI를 기준으로 하므로, 과립 방출형의 빠른 반응 속도를
+      그대로 적용하지 않았습니다.
+    </div>
+  </div>
+</section>
+<!-- ══════════════ SECTION 3. VIRTUAL LAB ══════════════ -->
+<section class="band" id="lab">
+  <div class="sec-head">
+    <span class="sec-tag">SECTION 3 · VIRTUAL LAB</span>
+    <h2>가상 실험실</h2>
+    <p>Δt = 1분마다 혈당·인슐린 상태변수를 다시 계산합니다. 두 방식은 같은 환자·같은 식사 조건에서
+      <b>동시에</b> 계산되므로, 탭을 바꿔도 결과가 달라지지 않습니다.</p>
+  </div>
+
+  <div class="lab">
+    <div class="lab-bar">
+      <div class="tabs" id="modeTabs">
+        <button class="btn on" data-mode="A">MODE A · 광유전학</button>
+        <button class="btn" data-mode="B">MODE B · 인슐린 주사</button>
+        <button class="btn" data-mode="C">비교</button>
+      </div>
+      <div class="clock">
+        <span class="runstate" id="runState">대기</span>
+        <span class="tt" id="clockT">0<small>분</small></span>
+      </div>
+    </div>
+
+    <div class="lab-body">
+      <!-- ─────── 조작 패널 ─────── -->
+      <aside class="lab-rail">
+        <div class="ctlbar">
+          <button class="btn btn-main" id="bStart">START</button>
+          <button class="btn" id="bPause" disabled>PAUSE</button>
+          <button class="btn" id="bReset">RESET</button>
+        </div>
+
+        <div class="field">
+          <div class="top"><span class="nm">재생 속도</span><span class="vv" id="v-speed">20×</span></div>
+          <input type="range" id="i-speed" min="1" max="60" step="1" value="20">
+          <div class="hint">1배속 = 1분을 1초로 계산합니다.</div>
+        </div>
+
+        <div class="rail-h">광원 조작</div>
+        <div class="field">
+          <button class="btn sw" id="bLight" style="width:100%" aria-pressed="false">청색광 OFF</button>
+          <div class="hint">실행 중에도 언제든 켜고 끌 수 있습니다.</div>
+        </div>
+        <div class="field">
+          <div class="top"><span class="nm">자동 조사 시작</span><span class="vv" id="v-lt0">30 분</span></div>
+          <input type="range" id="i-lt0" min="0" max="240" step="5" value="30">
+        </div>
+        <div class="field">
+          <div class="top"><span class="nm">자동 조사 지속</span><span class="vv" id="v-ldur">120 분</span></div>
+          <input type="range" id="i-ldur" min="0" max="360" step="5" value="120">
+          <div class="hint">0으로 두면 자동 조사를 끄고 수동으로만 조작합니다.</div>
+        </div>
+        <div class="field">
+          <div class="top"><span class="nm">광 세기</span><span class="vv" id="v-lint">100 %</span></div>
+          <input type="range" id="i-lint" min="0" max="100" step="5" value="100">
+          <div class="hint">최대 분비 속도에 곱해지는 비율입니다.
+            <span class="assume">가정값</span></div>
+        </div>
+
+        <div class="rail-h">AND 게이트</div>
+        <div class="field">
+          <div class="top"><span class="nm">고혈당 판정 기준</span><span class="vv" id="v-gth">10.0 mM</span></div>
+          <input type="range" id="i-gth" min="4" max="18" step="0.5" value="10">
+          <div class="hint">혈당이 이 값 이상일 때 포도당 입력을 ON으로 봅니다.
+            기본값 10 mM은 GBOI 세포 배양 실험의 포도당 조건입니다.</div>
+        </div>
+
+        <div class="rail-h">광유전학 분비 <span class="assume">가정값</span></div>
+        <div class="field">
+          <div class="top"><span class="nm">최대 분비 속도</span><span class="vv" id="v-rmax">18 mU/min</span></div>
+          <input type="range" id="i-rmax" min="0" max="120" step="1" value="18">
+          <div class="hint">생쥐에서 측정한 ng/mL 값을 사람 모델로 환산할 근거가 없어
+            <b>사용자가 정하는 가정값</b>입니다. 기본값 18 mU/min은 주사 2.5 U와 최고 인슐린이 거의 같아지도록 맞춘 값입니다.</div>
+        </div>
+        <div class="field">
+          <div class="top"><span class="nm">발현·합성 지연 τ</span><span class="vv" id="v-tau">45 분</span></div>
+          <input type="range" id="i-tau" min="5" max="180" step="5" value="45">
+          <div class="hint">전사 유도형이라 즉시 분비되지 않습니다. GBOI의 전사·번역 속도 상수는
+            논문에 없으므로 <b>단순화 가정</b>으로 둡니다.</div>
+        </div>
+
+        <div class="rail-h">주사 조작</div>
+        <div class="field">
+          <button class="btn btn-main" id="bInject" style="width:100%;background:var(--inject);border-color:var(--inject)">지금 주사</button>
+          <div class="hint">실행 중에 누르면 그 시각에 투여됩니다.</div>
+        </div>
+        <div class="field">
+          <div class="top"><span class="nm">주사량</span><span class="vv" id="v-dose">2.5 U</span></div>
+          <input type="range" id="i-dose" min="0" max="15" step="0.5" value="2.5">
+        </div>
+        <div class="field">
+          <div class="top"><span class="nm">예약 투여 시각</span><span class="vv" id="v-it0">30 분</span></div>
+          <input type="range" id="i-it0" min="-5" max="240" step="5" value="30">
+          <div class="hint">맨 왼쪽(없음)으로 두면 예약 투여를 하지 않습니다.</div>
+        </div>
+
+        <div class="rail-h">환자 · 식사 <span class="chip chip-soft" id="lockTag">실행 중 잠김</span></div>
+        <div class="fieldgrid">
+          <div class="field" data-lock="1">
+            <div class="top"><span class="nm">체중</span><span class="vv" id="v-W">70 kg</span></div>
+            <input type="range" id="i-W" min="40" max="100" step="1" value="70">
+          </div>
+          <div class="field" data-lock="1">
+            <div class="top"><span class="nm">초기 혈당</span><span class="vv" id="v-G0">10.0 mM</span></div>
+            <input type="range" id="i-G0" min="4" max="20" step="0.5" value="10">
+          </div>
+          <div class="field" data-lock="1">
+            <div class="top"><span class="nm">기저 주입률</span><span class="vv" id="v-ub">7.3 mU/min</span></div>
+            <input type="range" id="i-ub" min="0" max="20" step="0.1" value="7.3">
+            <div class="hint">두 방식에 똑같이 적용됩니다. 7.3 mU/min은 Farmer 2009의 <b>계산값</b>입니다.</div>
+          </div>
+          <div class="field" data-lock="1">
+            <div class="top"><span class="nm">탄수화물</span><span class="vv" id="v-DG">60 g</span></div>
+            <input type="range" id="i-DG" min="0" max="120" step="5" value="60">
+          </div>
+          <div class="field" data-lock="1">
+            <div class="top"><span class="nm">식사 시각</span><span class="vv" id="v-mt">30 분</span></div>
+            <input type="range" id="i-mt" min="0" max="240" step="5" value="30">
+          </div>
+          <div class="field" data-lock="1">
+            <div class="top"><span class="nm">총 시간</span><span class="vv" id="v-T">360 분</span></div>
+            <input type="range" id="i-T" min="120" max="600" step="30" value="360">
+          </div>
+        </div>
+      </aside>
+
+      <!-- ─────── 결과 영역 ─────── -->
+      <div class="lab-main">
+        <div class="monitors">
+          <div class="mon g">
+            <div class="cap">혈당 <span id="monGsrc" class="chip chip-opto">광유전학</span></div>
+            <div class="num" id="monG">10.0<small>mmol/L</small></div>
+            <div class="sub" id="monGmg">= 180 mg/dL</div>
+            <div><span class="state st-hi" id="monGst">고혈당</span></div>
+            <div class="rangebar"><div class="pin" id="monPin" style="left:50%"></div></div>
+            <div class="rangeticks"><span>0</span><span>3.3</span><span>6</span><span>9</span><span>22</span></div>
+          </div>
+          <div class="mon i">
+            <div class="cap">혈중 인슐린</div>
+            <div class="num" id="monI">6.3<small>mU/L</small></div>
+            <div class="sub" id="monUI">U<sub>I</sub> = 7.3 mU/min</div>
+            <div><span class="state st-ok" id="monIst">기저</span></div>
+            <div class="sub" id="monGate" style="margin-top:11px">AND 게이트 — 포도당 ON · 빛 OFF</div>
+          </div>
+        </div>
+
+        <!-- 광유전학 무대 -->
+        <div class="stage" id="stageA">
+          <span class="stage-tag">이식된 설계 세포 · 알긴산 마이크로캡슐</span>
+          <svg viewBox="0 0 600 240" role="img" aria-label="피하에 이식된 광유전학 설계 세포와 청색광 조사 모식도">
+            <defs>
+              <linearGradient id="bm" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4db8f0" stop-opacity=".55"/>
+                <stop offset="100%" stop-color="#4db8f0" stop-opacity="0"/>
+              </linearGradient>
+              <radialGradient id="glow"><stop offset="0%" stop-color="#4db8f0" stop-opacity=".9"/>
+                <stop offset="100%" stop-color="#4db8f0" stop-opacity="0"/></radialGradient>
+            </defs>
+            <!-- 광원 -->
+            <rect x="248" y="18" width="104" height="22" rx="7" fill="#14243a" stroke="#2c3f55" stroke-width="1.5"/>
+            <rect id="ledA" x="268" y="24" width="64" height="10" rx="5" fill="#22384f"/>
+            <text x="300" y="13" text-anchor="middle" font-size="10" fill="#7f99b5">외부 청색광원</text>
+            <!-- 광선 -->
+            <path id="beamA" d="M262 40 L338 40 L392 128 L208 128 Z" fill="url(#bm)" opacity="0"/>
+            <!-- 피부 -->
+            <path d="M24 128 H576" stroke="#35506d" stroke-width="2" stroke-dasharray="1 0"/>
+            <text x="30" y="121" font-size="10" fill="#7f99b5">피부 표면</text>
+            <rect x="24" y="128" width="552" height="34" fill="#13243a" opacity=".55"/>
+            <text x="30" y="150" font-size="10" fill="#5d7b9c">피하 조직</text>
+            <!-- 캡슐 -->
+            <g id="capA">
+              <ellipse cx="300" cy="162" rx="92" ry="30" fill="#0f2238" stroke="#2c4a69" stroke-width="2"/>
+              <circle id="glowA" cx="300" cy="162" r="74" fill="url(#glow)" opacity="0"/>
+              <g id="cellsA">
+                <circle cx="260" cy="156" r="9"/><circle cx="288" cy="168" r="9"/>
+                <circle cx="316" cy="153" r="9"/><circle cx="340" cy="167" r="9"/>
+                <circle cx="300" cy="140" r="7.5"/><circle cx="268" cy="176" r="7.5"/>
+                <circle cx="334" cy="140" r="7.5"/>
+              </g>
+              <text x="572" y="200" text-anchor="end" font-size="10" fill="#7f99b5">알긴산 캡슐 속 설계 세포</text>
+            </g>
+            <!-- 혈류 -->
+            <rect x="24" y="214" width="552" height="18" rx="9" fill="#2a1a16" stroke="#4a2a22" stroke-width="1.2"/>
+            <text x="34" y="227" font-size="10" fill="#a8705a">혈류</text>
+            <g id="dotsA"></g>
+          </svg>
+          <div class="stage-note" id="noteA">빛이 꺼져 있어 새로운 인슐린 발현 신호가 없습니다.</div>
+        </div>
+
+        <!-- 주사 무대 -->
+        <div class="stage" id="stageB" hidden>
+          <span class="stage-tag">피하 인슐린 주사 · 흡수 2구획</span>
+          <svg viewBox="0 0 600 240" role="img" aria-label="인슐린 주사기와 피하 흡수 2구획 모식도">
+            <!-- 주사기 -->
+            <g id="syr" transform="translate(28,24)">
+              <rect x="0" y="12" width="20" height="26" rx="4" fill="#1a2b42" stroke="#36506e" stroke-width="1.5"/>
+              <rect id="plungeB" x="18" y="16" width="20" height="18" rx="2" fill="#5a46a8"/>
+              <rect x="36" y="10" width="130" height="30" rx="5" fill="#101f33" stroke="#36506e" stroke-width="1.5"/>
+              <rect id="fillB" x="38" y="13" width="90" height="24" rx="3" fill="#7256c8" opacity=".75"/>
+              <rect x="166" y="20" width="10" height="10" rx="2" fill="#36506e"/>
+              <path d="M176 25 L236 62" stroke="#8aa3bd" stroke-width="2.5" stroke-linecap="round"/>
+              <text x="0" y="6" font-size="10" fill="#7f99b5">주사기</text>
+              <text id="doseB" x="166" y="6" text-anchor="end" font-size="10.5" fill="#a391e0">2.5 U</text>
+            </g>
+            <!-- 주입 방울 -->
+            <circle id="dropB" cx="266" cy="88" r="5.5" fill="#7256c8" opacity="0"/>
+            <!-- 피부 -->
+            <path d="M24 86 H576" stroke="#35506d" stroke-width="2"/>
+            <text x="30" y="79" font-size="10" fill="#7f99b5">피부 표면</text>
+            <rect x="24" y="86" width="552" height="76" fill="#13243a" opacity=".55"/>
+            <!-- 구획 S1 -->
+            <g>
+              <rect x="150" y="100" width="130" height="48" rx="8" fill="#0f2238" stroke="#2c4a69" stroke-width="1.5"/>
+              <rect id="s1B" x="152" y="146" width="126" height="0" rx="6" fill="#7256c8" opacity=".55"/>
+              <text x="215" y="118" text-anchor="middle" font-size="11" fill="#8aa3bd">S1</text>
+              <text x="215" y="134" text-anchor="middle" font-size="9.5" fill="#5d7b9c">피하 구획 1</text>
+            </g>
+            <path d="M286 124 H314" stroke="#4a6686" stroke-width="2" marker-end="url(#ar)"/>
+            <!-- 구획 S2 -->
+            <g>
+              <rect x="320" y="100" width="130" height="48" rx="8" fill="#0f2238" stroke="#2c4a69" stroke-width="1.5"/>
+              <rect id="s2B" x="322" y="146" width="126" height="0" rx="6" fill="#7256c8" opacity=".55"/>
+              <text x="385" y="118" text-anchor="middle" font-size="11" fill="#8aa3bd">S2</text>
+              <text x="385" y="134" text-anchor="middle" font-size="9.5" fill="#5d7b9c">피하 구획 2</text>
+            </g>
+            <defs><marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <path d="M0 0 L7 3.5 L0 7 Z" fill="#4a6686"/></marker></defs>
+            <path d="M456 124 H500 V206" stroke="#4a6686" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+            <text x="508" y="150" font-size="10" fill="#7f99b5">U&#8201;I</text>
+            <text x="30" y="106" font-size="10" fill="#5d7b9c">피하 조직</text>
+            <!-- 혈류 -->
+            <rect x="24" y="214" width="552" height="18" rx="9" fill="#2a1a16" stroke="#4a2a22" stroke-width="1.2"/>
+            <text x="34" y="227" font-size="10" fill="#a8705a">혈류</text>
+            <g id="dotsB"></g>
+          </svg>
+          <div class="stage-note" id="noteB">주사 전입니다. 기저 인슐린만 공급되고 있습니다.</div>
+        </div>
+
+        <!-- 그래프 -->
+        <div class="charts">
+          <div class="chartcard">
+            <h4>혈당
+              <span class="key">
+                <em style="color:var(--opto)"><i></i><span>광유전학</span></em>
+                <em style="color:var(--inject)"><i></i><span>주사</span></em>
+                <em class="d" style="color:var(--navy-300)"><i></i><span>기저만</span></em>
+              </span>
+            </h4>
+            <div class="chartbox"><canvas id="cG"></canvas></div>
+          </div>
+          <div class="chartcard">
+            <h4>혈중 인슐린
+              <span class="key">
+                <em style="color:var(--opto)"><i></i><span>광유전학</span></em>
+                <em style="color:var(--inject)"><i></i><span>주사</span></em>
+                <em class="d" style="color:var(--navy-300)"><i></i><span>기저만</span></em>
+              </span>
+            </h4>
+            <div class="chartbox"><canvas id="cI"></canvas></div>
+          </div>
+        </div>
+
+        <div class="result">
+          <h4>현재 시각까지의 비교</h4>
+          <div class="tblscroll"><table id="tbl"></table></div>
+          <p class="scrollhint">표를 좌우로 밀면 나머지 항목이 보입니다.</p>
+        </div>
+        <div class="note" style="margin-top:14px">
+          이 비교는 <b>설정된 모델 가정 아래에서의 수학적 시뮬레이션 결과</b>입니다.
+          광유전학 분비 속도는 논문에서 가져온 값이 아니라 사용자가 정하는 가정값이므로,
+          두 방식의 우열을 보여주는 것이 아니라 <b>인슐린이 들어오는 경로와 시점이 다를 때
+          혈당 곡선이 어떻게 달라지는지</b>를 보여줍니다.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ══════════════ SECTION 4. MODEL ══════════════ -->
+<section class="band" id="model">
+  <div class="sec-head">
+    <span class="sec-tag">SECTION 4 · MODEL</span>
+    <h2>수식 · 상수 · 가정 · 한계</h2>
+    <p>혈당 동역학은 Hovorka et al. (2004)의 사람 1형 당뇨병 모델을 그대로 씁니다.
+      어떤 값이 논문에서 온 것이고 어떤 값이 이 시뮬레이터의 가정인지 구분해 표시합니다.</p>
+  </div>
+
+  <details open>
+    <summary>매 1분마다 계산하는 순서</summary>
+    <p style="font-size:12.5px;color:var(--navy-500)">
+      <b>[A] 반복 계산</b> — 새 값 = 지금 값 + (변화 속도 × 짧은 시간 Δt). Δt = 1분씩 더해 그래프를 그립니다.</p>
+
+    <h4 style="margin-top:14px">1. 장에서 들어오는 포도당</h4>
+    <div class="eq">[B]  U_G(t) = D_G · A_G · t · exp(−t/t_maxG) / t_maxG²</div>
+    <p style="font-size:12px;color:var(--navy-500)">먹은 뒤 t분일 때 혈액으로 들어오는 포도당 속도(mmol/min)입니다.
+      t·e^(−t/τ) 형태이므로 <b>t = t_maxG = 40분에서 유입 속도가 최대</b>가 됩니다.
+      A_G = 0.8이므로 먹은 양의 80%가 흡수됩니다.
+      D_G는 원 모델에서 <b>mmol 단위</b>이므로, g으로 입력한 값은 포도당 분자량 180 g/mol로 나눠 변환합니다.</p>
+
+    <h4 style="margin-top:14px">2. 혈액·조직의 포도당량</h4>
+    <div class="eq">[C]  dQ1/dt = −[ F01c/(V_G·G) + x1 ]·Q1 + k12·Q2 − F_R + U_G + EGP0·(1 − x3)
+[D]  dQ2/dt = x1·Q1 − (k12 + x2)·Q2
+[E]  G = Q1 / V_G</div>
+    <p style="font-size:12px;color:var(--navy-500)">늘리는 요인(장 흡수 U_G, 간 생산 EGP0 항, 조직에서 복귀 k12·Q2)과
+      줄이는 요인(인슐린 비의존 제거 F01c, 인슐린에 의한 이동 x1·Q1, 신장 배출 F_R)의 합입니다.
+      Q1 = V_G·G이므로 첫 항은 결과적으로 F01c와 같아집니다.</p>
+    <div class="eq">F01c = F01            (G ≥ 4.5 mmol/L)
+F01c = F01 · G / 4.5   (G &lt; 4.5 mmol/L)
+[I]  F_R = 0.003·(G − 9)·V_G  (G ≥ 9),   F_R = 0  (G &lt; 9)</div>
+    <p style="font-size:12px;color:var(--navy-500)"><b>F01c는 뇌의 포도당 소비량만이 아닙니다.</b>
+      인슐린과 <b>독립적인</b> 포도당 제거 흐름(F01) 전체를 주변 포도당 농도에 따라 보정한 항입니다.
+      F_R은 혈당이 9 mmol/L을 넘으면 넘친 만큼 소변으로 빠져나가는 신장 배출입니다.</p>
+
+    <h4 style="margin-top:14px">3. 인슐린 작용과 혈중 인슐린</h4>
+    <div class="eq">[F]  dx_i/dt = −ka_i · x_i + kb_i · I      (i = 1, 2, 3)
+[G]  dI/dt = U_I / V_I − k_e · I</div>
+    <p style="font-size:12px;color:var(--navy-500)">
+      <b>x1</b>은 포도당의 <b>분포 및 이동</b>(min⁻¹), <b>x2</b>는 포도당 <b>제거</b>(min⁻¹),
+      <b>x3</b>는 <b>간의 내인성 포도당 생성 억제</b>(무차원)에 관여합니다.
+      x3만 무차원이므로 S_IE의 단위에는 min⁻¹이 붙지 않습니다.</p>
+
+    <h4 style="margin-top:14px">4. 인슐린이 혈액으로 들어오는 경로 — 두 방식이 갈리는 지점</h4>
+    <div class="eq">[H] 주사 (피하 2구획)
+    dS1/dt = u − S1/t_maxI
+    dS2/dt = S1/t_maxI − S2/t_maxI
+    U_I,주사 = S2 / t_maxI          (t_maxI = 55분)
+
+    광유전학 (이 시뮬레이터의 선택)
+    U_I,광 = R(t)   — S1·S2를 거치지 않고 혈중 유입에 직접 반영
+    dR/dt = ( R_target − R ) / τ
+    R_target = R_max × 광세기 × [ G ≥ 고혈당 기준 AND 빛 ON ]</div>
+    <div class="note">
+      <b>왜 이렇게 했나</b> — Hovorka의 S1, S2는 <b>피하에 주사된</b> 인슐린의 흡수 구획입니다.
+      광유전학 세포가 분비한 인슐린이 같은 흡수 과정을 거친다고 단정할 수 없으므로,
+      분비량을 혈중 인슐린 유입량 U<sub>I</sub>에 직접 반영했습니다.
+      <b>기저 인슐린은 두 방식 모두 피하 경로(S1·S2)로 공급</b>되므로 비교 조건은 같습니다.
+    </div>
+  </details>
+
+  <details>
+    <summary>논문에서 가져온 상수와 매개변수</summary>
+    <h4>Table 1 — 상수</h4>
+    <table class="data">
+      <tr><th>기호</th><th>값</th><th>의미</th></tr>
+      <tr><td>k12</td><td>0.066 min⁻¹</td><td>조직 구획에서 혈액 구획으로의 포도당 이동률</td></tr>
+      <tr><td>ka1 / ka2 / ka3</td><td>0.006 / 0.06 / 0.03 min⁻¹</td><td>인슐린 작용의 비활성화 속도</td></tr>
+      <tr><td>ke</td><td>0.138 min⁻¹</td><td>혈중 인슐린 소거율</td></tr>
+      <tr><td>V_I</td><td>0.12 L/kg</td><td>인슐린 분포 용적</td></tr>
+      <tr><td>V_G</td><td>0.16 L/kg</td><td>포도당 분포 용적</td></tr>
+      <tr><td>A_G</td><td>0.8 (무차원)</td><td>탄수화물 생체이용률</td></tr>
+      <tr><td>t_maxG</td><td>40 min</td><td>포도당 유입 속도가 최대가 되는 시점</td></tr>
+    </table>
+    <h4 style="margin-top:18px">Table 2 — 매개변수</h4>
+    <table class="data">
+      <tr><th>기호</th><th>값</th><th>의미</th></tr>
+      <tr><td>S_IT</td><td>51.2×10⁻⁴ min⁻¹/(mU/L)</td><td>분포·이동에 대한 인슐린 감수성</td></tr>
+      <tr><td>S_ID</td><td>8.2×10⁻⁴ min⁻¹/(mU/L)</td><td>제거에 대한 인슐린 감수성</td></tr>
+      <tr><td>S_IE</td><td>520×10⁻⁴ 1/(mU/L)</td><td>간 포도당 생성 억제에 대한 인슐린 감수성 — <b>min⁻¹ 없음</b></td></tr>
+      <tr><td>EGP0</td><td>0.0161 mmol·kg⁻¹·min⁻¹</td><td>기저 내인성 포도당 생성</td></tr>
+      <tr><td>F01</td><td>0.0097 mmol·kg⁻¹·min⁻¹</td><td>인슐린 비의존 포도당 제거</td></tr>
+      <tr><td>t_maxI</td><td>55 min</td><td>피하 인슐린 흡수 시간 상수</td></tr>
+    </table>
+    <h4 style="margin-top:18px">코드에서 유도한 값</h4>
+    <div class="eq">kb_i = ka_i × S_i   (정상상태에서 x_i = S_i · I 이 되도록)
+kb1 = 0.006 × 51.2e-4 = 3.072e-5
+kb2 = 0.060 ×  8.2e-4 = 4.920e-5
+kb3 = 0.030 × 520.0e-4 = 1.560e-3</div>
+    <h4 style="margin-top:18px">제어 조건</h4>
+    <table class="data">
+      <tr><td>목표 혈당</td><td>6 mmol/L</td><td>108 mg/dL</td></tr>
+      <tr><td>신장 배출 역치</td><td>9 mmol/L</td><td>162 mg/dL</td></tr>
+      <tr><td>저혈당 기준</td><td>3.3 mmol/L</td><td>59 mg/dL</td></tr>
+    </table>
+    <div class="src" style="margin-top:12px">Hovorka R et al., <i>Physiol Meas</i> 25:905-920 (2004) — 식 (1)~(7), 상수는 Table 1, 매개변수는 Table 2.
+      1형 당뇨 환자 15명의 임상 데이터로 모델 예측력을 평가한 <b>사람 대상 연구</b>입니다.</div>
+  </details>
+
+  <details>
+    <summary>이 시뮬레이터가 직접 정한 값 — 논문 수치가 아님</summary>
+    <ul class="list">
+      <li><b>광유전학 최대 분비 속도 R_max (기본 34 mU/min)</b> — GBOI의 측정값은 이식 생쥐의
+        혈중 인슐린 농도(약 0.16 → 0.73 ng/mL)이고, 이 시뮬레이터의 혈당 모델은 사람 생리 기반입니다.
+        <b>생쥐의 농도를 사람 모델의 유입 속도로 환산할 근거가 없으므로</b> 논문 값을 쓰지 않고
+        사용자가 정하는 가정값으로 두었습니다. 기본값 18 mU/min은 주사 2.5 U와 최고 혈중 인슐린이 거의 같아지도록(약 20 mU/L)
+        맞춘 값이며 실험값이 아닙니다. 같은 인슐린 노출에서 <b>유입 시점만 다르게</b> 두어야 비교가 공정하기 때문입니다.</li>
+      <li><b>발현·합성 지연 τ (기본 45분)</b> — GBOI는 전사 유도형이라 즉시 분비되지 않지만,
+        <b>논문에 전사·번역 속도 상수가 없습니다.</b> 1차 지연으로 단순화했고 τ는 사용자가 바꿀 수 있습니다.
+        참고로 FAID는 조사 시작 후 2시간 이내 비당뇨 혈당 도달, GLOW는 조사 후 60~120분 내 정상혈당
+        회복이 보고되었습니다. 이 값들은 <b>다른 시스템·다른 종의 결과</b>이므로 τ의 근거가 아니라
+        크기 감각을 위한 참고일 뿐입니다.</li>
+      <li><b>가역성 — 빛 OFF 시 분비 중단</b> — 근거는 FAID의 "조사 중단 후 24시간 내 분비 없음"과
+        GLOW의 완전 가역성입니다. 다만 <b>시뮬레이터에서 τ에 따라 서서히 꺼지도록 단순화한 것은 가정</b>입니다.
+        이미 혈액에 들어간 인슐린은 k_e로 따로 소거됩니다.</li>
+      <li><b>AND 게이트의 포도당 입력 기준 (기본 10 mmol/L)</b> — GBOI 세포 배양 실험에서 쓴
+        포도당 농도가 10 mM입니다. 이를 "고혈당 판정" 기준으로 쓴 것은 <b>규칙 기반 단순화</b>이며,
+        논문이 이 값을 체내 판정 역치로 제시한 것은 아닙니다.</li>
+      <li><b>기저 인슐린 주입률 (기본 7.3 mU/min)</b> — Farmer et al. 2009가 기저 혈당을 고정하고
+        각 동역학 식을 0으로 두어 <b>계산한 값</b>이며 직접 제시된 실측값이 아닙니다.
+        원문에 계산에 쓰인 용적·제거율이 제시되지 않아 <b>추가 확인이 필요한 값</b>입니다.
+        두 방식에 똑같이 적용되므로 방식 간 비교에는 영향이 없습니다.</li>
+      <li><b>초기 상태</b> — 기저 주입률에 대한 정상상태로 인슐린 쪽(I, x1~x3, S1, S2)을 맞추고,
+        혈당은 사용자가 정한 초기값에서 출발합니다. 조직 구획 Q2는 dQ2/dt = 0을 만족하도록 역산합니다.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>모델의 한계 — 반드시 함께 읽어야 할 부분</summary>
+    <ul class="list">
+      <li><b>종간 차이</b> — 광유전학 수치는 대부분 <b>생쥐 또는 시험관 내 세포 배양</b>에서 얻은 값이고,
+        Hovorka 모델은 <b>사람</b> 생리를 기반으로 합니다. 생쥐의 인슐린 농도나 혈당 변화량을
+        사람 모델에 그대로 대입할 수 없으며, 둘을 결합하면 종간 차이와 약동학적 차이를
+        충분히 반영하지 못합니다. 이 때문에 광유전학 분비 속도를 논문 값이 아닌 가정값으로 두었습니다.</li>
+      <li><b>흡수 경로</b> — S1, S2는 피하 주사 인슐린의 흡수 구획이므로 광유전학 세포 분비에
+        동일하게 적용하지 않았습니다. 대신 U_I에 직접 반영했고, 이 선택이 결과에 영향을 줍니다.</li>
+      <li><b>세포 배양 결과와 체내 결과의 구분</b> — GBOI의 "인슐린 mRNA 약 14배, 단백질 약 300배"는
+        <b>HEK293T 세포 배양</b> 결과이지 생쥐 체내 결과가 아닙니다. 이 배수는 시뮬레이터 계산에
+        쓰이지 않습니다.</li>
+      <li><b>조사 시간과 반응 도달 시간은 다릅니다</b> — GBOI에서 인슐린 농도를 측정한 실험은
+        <b>15분 조사</b>, IPGTT는 <b>120분 연속 조사</b>로 조사 조건이 서로 다릅니다.
+        "15분 조사로 120분간 혈당이 조절되었다"고 해석할 수 없습니다.</li>
+      <li><b>전사·번역 과정을 계산하지 않습니다</b> — 단백질의 결합, 전사, 번역은 모델에 없습니다.
+        AND 게이트는 논리 관계로만 단순화했습니다.</li>
+      <li><b>저혈당에서의 길항 조절이 없습니다</b> — 식 [C]에는 혈당이 낮아질 때 간 포도당 생성을
+        다시 늘리는 항(글루카곤 등)이 없습니다. F01c가 G에 비례해 줄어들 뿐입니다. 그래서 인슐린을
+        과다 투여하면 혈당이 1 mmol/L 아래까지 계속 내려가는 결과가 나오는데, 이는
+        <b>모델 구조상의 결과이지 실제 환자에게 일어날 일을 예측한 값이 아닙니다.</b>
+        다만 "과다 투여가 위험하다"는 방향성 자체는 실제와 같습니다.</li>
+      <li><b>간 포도당 생성을 0에서 끊었습니다</b> — EGP0·(1 − x3)는 x3 &gt; 1이면 음수가 되어
+        간이 포도당을 흡수하는 꼴이 됩니다. 생리적으로 불가능하므로 0 미만으로 내려가지 않도록
+        처리했습니다. <b>이는 논문에 명시된 처리가 아니라 구현상의 선택</b>입니다.
+        기본 설정에서 혈중 인슐린이 약 19 mU/L를 넘으면 이 처리가 작동합니다.</li>
+      <li><b>임상 도구가 아닙니다</b> — 실제 환자의 혈당 변화를 예측하거나 치료 효과를 검증하는
+        도구가 아니라, 원리를 이해하기 위한 교육용 모델입니다.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>참고 — 최소모델은 Hovorka 모델과 다른 체계입니다</summary>
+    <p style="font-size:12.5px;color:var(--navy-500)">
+      최소모델의 S_G = p1(포도당 효과), S_I = p3/p2(인슐린 감수성)는 <b>별도 모델</b>의 정의입니다.
+      Hovorka의 x1·x2·x3, S1·S2와 최소모델의 p1·p2·p3를 섞어 쓰면 안 되므로,
+      이 시뮬레이터는 최소모델을 계산에 쓰지 않습니다.</p>
+    <table class="data">
+      <tr><th>기호</th><th>1형 당뇨 값</th><th>비고</th></tr>
+      <tr><td>P1</td><td>0 min⁻¹</td><td>포도당 효과가 <b>모델에 반영되지 않았다</b>는 뜻이며,
+        인슐린이 없을 때 포도당이 전혀 제거되지 않는다는 생리학적 단정이 아닙니다.</td></tr>
+      <tr><td>P2</td><td>0.025 min⁻¹</td><td></td></tr>
+      <tr><td>P3</td><td>0.000013 L·mU⁻¹·min⁻²</td><td>본문에는 "P3가 10⁻⁴ min⁻¹ 수준"이라는
+        서술이 있어 Table 1 값과 크기·단위가 불일치하며, 논문은 이를 조정하지 않았습니다.</td></tr>
+    </table>
+    <div class="src">Farmer, Edgar, Peppas, <i>Ind Eng Chem Res</i> 48:4402-4414 (2009)</div>
+  </details>
+</section>
+
+<!-- ══════════════ SECTION 5. REFERENCES ══════════════ -->
+<section class="band" id="refs">
+  <div class="sec-head">
+    <span class="sec-tag">SECTION 5 · SCIENTIFIC SOURCES</span>
+    <h2>참고문헌</h2>
+    <p>시뮬레이터에 <b>실제로 쓰인</b> 수식·수치의 출처는 파란 표시로 구분했습니다.
+      나머지는 설명의 근거이거나 배경 문헌입니다.</p>
+  </div>
+
+  <div class="panel">
+    <div class="refgroup">
+      <h4>혈당 동역학 모델 <span class="chip chip-opto">계산에 사용</span></h4>
+      <div class="ref"><span class="ti">Nonlinear model predictive control of glucose concentration in subjects with type 1 diabetes</span>
+        <span class="me">Hovorka R, Canonico V, Chassin LJ, et al. <i>Physiol Meas</i> 25:905-920 (2004) ·
+        <a href="https://iopscience.iop.org/article/10.1088/0967-3334/25/4/010" target="_blank" rel="noopener">iopscience.iop.org</a> ·
+        <a href="http://www.stat.yale.edu/~jtc5/diabetes/NonlinearModelPredictiveControl_Hovorka_04.pdf" target="_blank" rel="noopener">전문 PDF</a></span>
+        <span class="use">식 (1)~(7), Table 1 상수, Table 2 매개변수, t_maxI = 55분, 목표 6 / 신장 9 / 저혈당 3.3 mmol/L</span></div>
+      <div class="ref"><span class="ti">Effectiveness of Intravenous Infusion Algorithms for Glucose Control in Diabetic Patients Using Different Simulation Models</span>
+        <span class="me">Farmer TG, Edgar TF, Peppas NA. <i>Ind Eng Chem Res</i> 48:4402-4414 (2009) ·
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2732993/pdf/nihms105172.pdf" target="_blank" rel="noopener">PMC2732993</a></span>
+        <span class="use">기저 인슐린 주입률 7.3 mU/min (논문의 계산값) · 최소모델 P1·P2·P3 (참고용, 계산 미사용)</span></div>
+      <div class="ref"><span class="ti">Assessing Insulin Sensitivity and Resistance in Humans</span>
+        <span class="me">NCBI Bookshelf / Endotext ·
+        <a href="https://www.ncbi.nlm.nih.gov/books/NBK278954/" target="_blank" rel="noopener">NBK278954</a></span>
+        <span class="use">S_G = p1, S_I = p3/p2 정의 · 인슐린의 혈당 저하 작용 설명</span></div>
+    </div>
+
+    <div class="refgroup">
+      <h4>GBOI 시스템 — 포도당 + 청색광 AND 게이트 <span class="chip chip-opto">기준 시스템</span></h4>
+      <div class="ref"><span class="ti">A glucose-blue light AND gate-controlled chemi-optogenetic cell-implanted therapy for treating type-1 diabetes in mice</span>
+        <span class="me">Li et al. <i>Front Bioeng Biotechnol</i> 11:1052607 (2023) ·
+        <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9954140/" target="_blank" rel="noopener">PMC9954140</a></span>
+        <span class="use">AND 게이트 논리 · GIP 프로모터 / LOV-VP16 / GI-Gal4 / UAS-Insulin 구성 · 세포 배양 포도당 10 mM</span></div>
+      <div class="ref">측정값 (모두 <b>이식 T1D 생쥐 또는 HEK293T 세포 배양</b>, 사람 아님) —
+        세포 배양: 포도당 10 mM에서 GIP 프로모터 약 3.4배, 빛+포도당에서 인슐린 mRNA 약 14배·단백질 약 300배, 적색광은 효과 없음.
+        이식 생쥐: 청색광 1 µmol m⁻² s⁻¹ <b>15분</b> 조사 시 인슐린 약 0.16 → 0.73 ng/mL.
+        IPGTT는 포도당 1 g/kg 투여 후 <b>120분 연속 조사</b>, 120분 혈당이 조사군 12.5 mM · 암실군 17.4 mM.
+        <span class="use">조사 조건이 다른 별개 실험이므로 혼동 금지 · 이 수치들은 계산에 직접 입력되지 않음</span></div>
+    </div>
+
+    <div class="refgroup">
+      <h4>FAID 시스템 — 원적색광 유전자 발현 유도형</h4>
+      <div class="ref"><span class="ti">Far-red light-activated human islet-like designer cells enable sustained fine-tuned secretion of insulin for glucose control</span>
+        <span class="me">Yu et al. <i>Mol Ther</i> 30(1):341-354 (2022) ·
+        <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8753431/" target="_blank" rel="noopener">PMC8753431</a></span>
+        <span class="use">가역성 근거(조사 중단 후 24시간 내 분비 없음) · 기존 치료의 한계 서술</span></div>
+      <div class="ref">BphS(빌리버딘 발색단)가 FRL 조사 시 GTP를 c-di-GMP로 바꾸고, BldD 기반 FRTA가 P_FRL에 결합해 인슐린 유전자를 발현합니다.
+        hMSC-TERT 세포, 알긴산-폴리(L-라이신)-알긴산 캡슐, 730 nm · 10 mW/cm² · 하루 2시간씩 40일 반복 조사.
+        <span class="me">※ 논문 제목은 'human islet-like designer cells'이지만 실제로 넣은 인슐린 유전자는 사람이 아니라 <b>생쥐 인슐린(mINS)</b>입니다.
+        40일째 IPGTT에서 글라진 주사군과 통계적으로 유의한 차이가 없었다는 것은 "효과가 동등하다"는 증명이 아니라 "이 실험에서 차이를 검출하지 못했다"는 의미입니다.</span></div>
+    </div>
+
+    <div class="refgroup">
+      <h4>GLOW 시스템 — 포도당 반응형 폐루프</h4>
+      <div class="ref"><span class="ti">Glucose-Operated Widget (GLOW) for Closed-Loop Optogenetic Glycemic Control</span>
+        <span class="me">Maity D, Guha Ray P, Fussenegger M. <i>Adv Mater</i> 36(44):e2408537 (2024) ·
+        <a href="https://pubmed.ncbi.nlm.nih.gov/39210629/" target="_blank" rel="noopener">PubMed 39210629</a></span>
+        <span class="use">가역성 근거 · 반응 도달 시간 참고(조사 후 60~120분 내 정상혈당 회복)</span></div>
+      <div class="ref"><b>두 파장의 역할이 다릅니다.</b> 390 nm UV-A는 외부에서 쬐어 포도당 반응형 형광 프로브를 여기시키는 빛이고,
+        프로브가 포도당 농도에 비례해 방출하는 <b>445 nm 청색광</b>이 멜라놉신을 활성화합니다.
+        알긴산-폴리(L-라이신) 마이크로비드 지름 400 µm, 비드당 약 500세포. 390 nm 15분 조사 시 하루 1회로 최소 7일 정상혈당 유지.</div>
+    </div>
+
+    <div class="refgroup">
+      <h4>멜라놉신 기반 인슐린 분비 — 과립 방출 유도형</h4>
+      <div class="ref"><span class="ti">Smartphone-Flashlight-Mediated Remote Control of Rapid Insulin Secretion Restores Glucose Homeostasis in Experimental Type-1 Diabetes</span>
+        <span class="me">Mansouri et al. <i>Small</i> 17(35):2101939 (2021) ·
+        <a href="https://onlinelibrary.wiley.com/doi/full/10.1002/smll.202101939" target="_blank" rel="noopener">onlinelibrary.wiley.com</a></span>
+        <span class="use">전사 기반(약 6시간)과 과립 방출형(15분)의 속도 차이 — 두 방식 구분의 근거</span></div>
+      <div class="ref">시험관: 475 nm, 300 µW/cm², 10초 ON–5초 OFF로 15분 자극 → 15분 내 분비 피크.
+        <b>야생형 생쥐</b>: 스마트폰 플래시(약 2~5 mW/cm²) 15분씩 7일 반복 조사 — 이는 반복·가역성 확인 실험이며 T1D 생쥐에서 7일간 혈당이 조절되었다는 증명이 아닙니다.
+        <span class="me">※ 생체 내 인슐린 피크 시각(30분 여부), 이식 세포 수, 캡슐당 세포 수, 개방 루프 여부는 원문에서 확인하지 못해 <b>추가 확인이 필요</b>합니다.</span></div>
+      <div class="ref"><span class="ti">Optogenetics in Pancreatic Islets: Actuators and Effects</span>
+        <span class="me">Gangemi CG, Janovjak H. <i>Diabetes</i> 73(10):1566-1582 (2024) · doi:10.2337/db23-1022</span>
+        <span class="use">멜라놉신(Gq 결합 GPCR) 신호 설명 · 정상 β세포의 분비 경로 설명</span></div>
+    </div>
+
+    <div class="refgroup">
+      <h4>ChR2 기반 인슐린 분비 <span class="chip chip-soft">계산 미사용</span></h4>
+      <div class="ref"><span class="ti">Optogenetic control of insulin secretion in intact pancreatic islets with β-cell-specific expression of Channelrhodopsin-2</span>
+        <span class="me">Reinbothe et al. <i>Islets</i> 6(1):e28095 (2014) ·
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4593566/" target="_blank" rel="noopener">PMC4593566</a></span>
+        <span class="me">생쥐 췌도. 저자들은 Ca²⁺ 증가가 ChR2로 <b>촉발</b>되지만 주로 전압 의존성 L형·R형 Ca²⁺ 채널의 활성화를 거친다고 결론했습니다.
+        ChR2가 대부분의 Ca²⁺를 직접 들여온다고 설명하면 안 됩니다. 저·중간 포도당에서는 분비가 늘었으나 고포도당에서는 효과가 없었습니다.</span></div>
+      <div class="ref"><span class="ti">Light-Mediated Insulin and Amylin Secretion: Influence of Irradiation Parameters in Optogenetically Modified Mouse-Pancreatic β Cells</span>
+        <span class="me">Maharwal et al. <i>J Biophotonics</i> 19(1):e202500232 (2025년 8월 온라인 선출판, 2026년 1호 수록) ·
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12809619/" target="_blank" rel="noopener">PMC12809619</a></span>
+        <span class="me"><b>시험관 내 MIN6 세포 실험</b>입니다. 470 nm · 50 mW/cm² 10초에서 인슐린 약 +25%, 5초 ON–10초 OFF 간헐 조사에서 약 +35%.
+        세기나 시간이 커질수록 분비가 계속 늘지 않습니다 — 모든 세기에서 10초가 최대였고, 100·200 mW/cm²는 50보다 오히려 적었습니다.</span></div>
+    </div>
+
+    <div class="refgroup">
+      <h4>인슐린 주사 약동학 (모두 사람 대상)</h4>
+      <div class="ref"><span class="ti">FDA Clinical Pharmacology Review — LY900014 vs Humalog (BLA 761109 보충 4)</span>
+        <span class="me"><a href="https://www.fda.gov/media/163658/download" target="_blank" rel="noopener">fda.gov/media/163658</a></span>
+        <span class="use">피하 볼루스 투여 시 성인 t_max 0.83시간 — t_maxI = 55분의 타당성 확인</span></div>
+      <div class="ref"><span class="ti">FDA Clinical Pharmacology Review, NDA 209196 (SAR342434 vs Humalog)</span>
+        <span class="me"><a href="https://www.accessdata.fda.gov/drugsatfda_docs/nda/2017/209196Orig1s000ClinPharmR.pdf" target="_blank" rel="noopener">accessdata.fda.gov</a></span>
+        <span class="me">성인 1형 당뇨병 환자에서 0.3 unit/kg 피하 투여 후 최고 혈장 농도가 약 1시간에 나타남</span></div>
+      <div class="ref"><span class="ti">Liumjev (insulin lispro) EU product information</span>
+        <span class="me">EMA · <a href="https://ec.europa.eu/health/documents/community-register/2020/20200324147406/anx_147406_en.pdf" target="_blank" rel="noopener">ec.europa.eu</a></span>
+        <span class="me">1형 당뇨 환자에서 최대 농도 도달 57분. ※ Liumjev는 Humalog와 동일 제형이 아니라 트레프로스티닐·시트르산나트륨 등 <b>흡수 촉진 첨가물</b>이 들어간 제형입니다.</span></div>
+    </div>
+
+    <div class="refgroup">
+      <h4>광유전학 기본 원리와 활용</h4>
+      <div class="ref"><span class="ti">Optophysiology: Illuminating cell physiology with optogenetics</span>
+        <span class="me">Tan P, He L, Huang Y, Zhou Y. <i>Physiol Rev</i> 102(3):1263-1325 (2022) ·
+        <a href="https://journals.physiology.org/doi/full/10.1152/physrev.00021.2021" target="_blank" rel="noopener">journals.physiology.org</a></span>
+        <span class="me">발색단 구분 — 옵신은 레티날을 쓰지만 <b>모든 광수용체가 레티날을 필요로 하지는 않습니다.</b>
+        LOV는 FMN, BLUF는 FAD/FMN, 크립토크롬은 FAD, 피토크롬은 PCB 또는 빌리버딘을 씁니다.
+        GBOI(LOV, FMN)와 FAID(BphS, 빌리버딘)가 레티날을 쓰지 않는 실제 예입니다.</span></div>
+      <div class="ref"><span class="ti">Optogenetics: Control of Brain Using Light</span>
+        <span class="me">Gholami Pourbadie H, Sayyah M. <i>Iran Biomed J</i> 22(1):4-5 (2018) ·
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5712383/" target="_blank" rel="noopener">PMC5712383</a></span>
+        <span class="me">ChR2는 활성화, halorhodopsin·archaerhodopsin 계열은 억제. ※ 2쪽 분량의 짧은 소개 글이므로 비신경계 활용 전반의 근거로는 Tan et al. 2022를 함께 인용해야 합니다.</span></div>
+      <div class="ref"><span class="ti">Illuminating the Undergraduate Behavioral Neuroscience Laboratory</span>
+        <span class="me">Roberts BM, Jarrin SE, Mathur BN, Bailey AM. <i>J Undergrad Neurosci Educ</i> 14(2):A111-A116 (2016) ·
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4917341/" target="_blank" rel="noopener">PMC4917341</a></span></div>
+      <div class="ref"><span class="ti">Optogenetic neuroregeneration</span>
+        <span class="me"><i>Neural Regen Res</i> 17(7):1468-1470 (2022) ·
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8771086/" target="_blank" rel="noopener">PMC8771086</a></span></div>
+    </div>
+
+    <div class="refgroup">
+      <h4>배경 문헌 <span class="chip chip-soft">수치 사용 없음</span></h4>
+      <div class="ref"><span class="ti">Type 1 diabetes mellitus: retrospect and prospect</span>
+        <span class="me">Addissouky TA et al. <i>Bull Natl Res Cent</i> 48:42 (2024) ·
+        <a href="https://bnrc.springeropen.com/articles/10.1186/s42269-024-01197-z" target="_blank" rel="noopener">bnrc.springeropen.com</a></span></div>
+      <div class="ref"><span class="ti">Insulin Infusion Set Use: European Perspectives and Recommendations</span>
+        <span class="me">Deiss D, Adolfsson P, Alkemade-van Zomeren M, et al. <i>Diabetes Technol Ther</i> 18(9):517-524 (2016) ·
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5040072/" target="_blank" rel="noopener">PMC5040072</a></span></div>
+      <div class="ref"><span class="ti">Smartphone-controlled optogenetically engineered cells enable semiautomatic glucose homeostasis in diabetic mice</span>
+        <span class="me">Shao et al. <i>Sci Transl Med</i> (2017) ·
+        <a href="https://www.science.org/doi/10.1126/scitranslmed.aal2298" target="_blank" rel="noopener">science.org</a></span>
+        <span class="me">무선 통신·LED 이식체(HydrogeLED)·원적색광 반응 세포를 결합한 반자동 제어 시스템</span></div>
+      <div class="ref"><span class="ti">A synthetic BRET-based optogenetic device for pulsatile transgene expression enabling glucose homeostasis in mice</span>
+        <span class="me">Li T, Chen X, Qian Y, Shao J, …, Yang Y. <i>Nat Commun</i> 12:615 (2021) ·
+        <a href="https://www.nature.com/articles/s41467-021-20913-1" target="_blank" rel="noopener">nature.com</a></span>
+        <span class="me">외부 광조사가 아니라 생물발광 공명 에너지 전달(BRET)로 유전자 발현을 펄스형으로 조절합니다.</span></div>
+      <div class="ref"><span class="ti">Antidiabetic Close Loop Based on Wearable DNA-Hydrogel Glucometer and Implantable Optogenetic Cells</span>
+        <span class="me">Man T, Yu G, Zhu F, et al. <i>JACS Au</i> 4(4):1500-1508 (2024) ·
+        <a href="https://pubs.acs.org/doi/full/10.1021/jacsau.4c00033" target="_blank" rel="noopener">pubs.acs.org</a></span>
+        <span class="me">반복 작동을 통해 한 달가량 혈당 조절이 관찰된 것이며, 1회 조사로 한 달간 효과가 지속된 것이 아닙니다.</span></div>
+      <div class="ref"><span class="ti">Light-Mediated Enhancement of Glucose-Stimulated Insulin Release of Optogenetically Engineered Human Pancreatic Beta-Cells</span>
+        <span class="me"><i>ACS Synth Biol</i> 13(3):825-836 (2024) ·
+        <a href="https://pubs.acs.org/doi/full/10.1021/acssynbio.3c00653" target="_blank" rel="noopener">pubs.acs.org</a></span>
+        <span class="me">bPAC로 cAMP를 높여 기존의 포도당 자극 인슐린 분비(GSIS)를 강화하는 방식 — 빛이 직접 분비를 일으키는 것이 아닙니다.</span></div>
+    </div>
+  </div>
+
+  <footer>
+    광유전학을 활용한 1형 당뇨병 치료 시뮬레이터 · 교육용 모델<br>
+    혈당 동역학은 Hovorka et al. (2004), 기준 광유전학 시스템은 Li et al. (2023)을 따릅니다.
+    광유전학 분비 속도와 발현 지연은 논문 수치가 아닌 <b>시뮬레이션을 위한 가정값</b>입니다.
+  </footer>
+</section>
 
 </main>
-
-
 <script>
-/* ══════════════════════════════════════════════════════════════
-   고정 상수 — 모두 논문 출처가 있는 값. 임의로 바꾸지 않는다.
-   ══════════════════════════════════════════════════════════════ */
+"use strict";
+/* ══════════════════════════════════════════════════════════════════
+   1. 상수 — 전부 Hovorka R et al., Physiol Meas 25:905-920 (2004)
+      Table 1(상수) / Table 2(매개변수). 임의로 바꾸지 않는다.
+   ══════════════════════════════════════════════════════════════════ */
+const K12 = 0.066;        // min^-1   조직→혈액 포도당 이동
+const KA1 = 0.006;        // min^-1   인슐린 작용 비활성화 (분포·이동)
+const KA2 = 0.06;         // min^-1   인슐린 작용 비활성화 (제거)
+const KA3 = 0.03;         // min^-1   인슐린 작용 비활성화 (간 생성 억제)
+const KE  = 0.138;        // min^-1   혈중 인슐린 소거
+const VI_PER_KG = 0.12;   // L/kg     인슐린 분포 용적
+const VG_PER_KG = 0.16;   // L/kg     포도당 분포 용적
+const AG    = 0.8;        // 무차원   탄수화물 생체이용률
+const TMAXG = 40;         // min      포도당 유입 최대 시점
+const TMAXI = 55;         // min      피하 인슐린 흡수 시간 상수
 
-/* Cairoli F. et al. 2020, Cybernetics and Systems 51(4):426-441 */
-const k12  = 0.066;    // min^-1, 포도당 구획 간 이동률
-const ke   = 0.138;    // min^-1, 인슐린 제거율
-const ka1  = 0.006,  kb1 = 0.0034;   // 인슐린 작용 (수송)
-const ka2  = 0.06,   kb2 = 0.056;    // 인슐린 작용 (처리)
-const ka3  = 0.03,   kb3 = 0.024;    // 인슐린 작용 (간 포도당 생성 억제)
-const AG    = 0.8;     // 탄수화물 생체이용률
-const tmaxG = 40;      // min, 포도당 흡수 최대 시간
-const tmaxI = 55;      // min, 피하 인슐린 흡수 최대 시간
-const EGP0_PER_KG = 0.0161;  // 기저 내인성 포도당 생성 (× 체중)
-const F01_PER_KG  = 0.0097;  // 인슐린 비의존 포도당 소비 (× 체중)
-const VI_PER_KG   = 0.12;    // L/kg, 인슐린 분포용적
-const ub = 0.0555 * 1000;    // U/min -> mU/min, 기저 주입률
+const SIT = 51.2e-4;      // min^-1/(mU/L)  분포·이동 인슐린 감수성
+const SID =  8.2e-4;      // min^-1/(mU/L)  제거 인슐린 감수성
+const SIE = 520.0e-4;     // 1/(mU/L)       간 생성 억제 — min^-1 없음
+const EGP0_PER_KG = 0.0161;  // mmol/kg/min
+const F01_PER_KG  = 0.0097;  // mmol/kg/min
 
-/* Liu C. et al. 2019, Sensors 19:4338 */
-const SG = 0.02;   // min^-1, 포도당 효과성
-const p2 = 0.02;   // min^-1, 인슐린 작용 지연
-const V  = 0.9;    // dL/kg, 포도당 분포용적
+/* 정상상태에서 x_i = S_i · I 가 되도록 유도 (kb_i = ka_i × S_i) */
+const KB1 = KA1 * SIT;    // 3.072e-5
+const KB2 = KA2 * SID;    // 4.920e-5
+const KB3 = KA3 * SIE;    // 1.560e-3
 
-/* Stierl M. et al. 2011, J Biol Chem 286(2):1181-1188 */
-const TAU_CAMP   = 23 / 60;   // s -> min, cAMP 축적 시간상수
-const K_HALF     = 3.7;       // uW/mm^2, 빛 세기 반포화 상수
-const DARK_RATIO = 1 / 300;   // 빛/어둠 활성비 300배 -> 어두울 때 활성
+/* 제어 조건 (Hovorka 2004) */
+const G_TARGET = 6.0;     // mmol/L  목표 혈당
+const G_RENAL  = 9.0;     // mmol/L  신장 배출 역치
+const G_HYPO   = 3.3;     // mmol/L  저혈당 기준
+const F01C_KNEE = 4.5;    // mmol/L  F01c 보정 기준
 
-/* Williams J.C. et al. arXiv:1304.5635
-   ChR2 채널 닫힘 시간상수 tau_off ~= 11 ms.
-   1분 단위 계산에서는 사실상 0이므로 빛 ON/OFF를 즉시 반영으로 단순화한다. */
-const TAU_OFF_CHR2_MS = 11;
+const MW_GLU = 180;       // g/mol   포도당 분자량 — g 입력을 mmol로 바꿀 때만 사용
+const DT = 1;             // min     시간 간격
+const MGDL = 18.0182;     // mmol/L → mg/dL 환산 (단위 변환일 뿐 모델값 아님)
 
-/* Chen et al. 2024 — 15 mM에서 분비가 뚜렷했으므로 포도당 반포화 상수를 150 mg/dL로 둔다 */
-const K_G = 150;
+/* ══════════════════════════════════════════════════════════════════
+   2. 모델 — 순수 계산. DOM을 건드리지 않는다.
+   ══════════════════════════════════════════════════════════════════ */
+function derive(P) {
+  return {
+    VI: VI_PER_KG * P.W,
+    VG: VG_PER_KG * P.W,
+    EGP0: EGP0_PER_KG * P.W,
+    F01: F01_PER_KG * P.W
+  };
+}
 
-/* ──────────────────────────────────────────────────────────
-   자가면역에 의한 β세포 감소 — 전부 가상값 (실제 환자 수치 아님)
-   1형 당뇨는 면역세포가 자기 β세포를 공격하는 자가면역질환이다.
-   빛은 살아남은 세포에만 작용하므로, 세포가 줄면 빛을 쪼여도 분비량이 줄어든다.
-   실제 β세포 파괴는 수개월~수년에 걸쳐 일어나지만, 6시간 창에서 눈에 보이도록
-   시간을 압축한 가상 감소율을 쓴다. 논문에서 가져온 값이 아니다.
-   beta(t) = beta0 * exp(-k * t)
-   ────────────────────────────────────────────────────────── */
-const IMMUNE_K = {
-  none:   0,        // 공격 없음 — β세포 유지
-  weak:   0.0008,   // 약함 — 6시간에 약 75%로 감소
-  strong: 0.0025,   // 강함 — 6시간에 약 40%로 감소
+/* 기저 주입률에 대한 정상상태로 인슐린 쪽을 맞추고, 혈당은 사용자 초기값에서 출발 */
+function initState(P) {
+  const d = derive(P);
+  const I  = d.VI > 0 ? P.ub / (d.VI * KE) : 0;
+  const x1 = SIT * I, x2 = SID * I, x3 = SIE * I;
+  const Q1 = P.G0 * d.VG;
+  const Q2 = (K12 + x2) > 0 ? x1 * Q1 / (K12 + x2) : 0;
+  const S  = P.ub * TMAXI;
+  return { Q1, Q2, S1: S, S2: S, I, x1, x2, x3, R: 0, UI: P.ub, gate: false };
+}
+
+/* 식사 포도당 유입 [B] UG(t) = DG·AG·t·exp(−t/tmaxG)/tmaxG²  (DG는 mmol) */
+function mealUG(P, t) {
+  if (P.DG <= 0) return 0;
+  const td = t - P.mealT;
+  if (td <= 0) return 0;
+  const DGmmol = P.DG / MW_GLU * 1000;
+  return DGmmol * AG * td * Math.exp(-td / TMAXG) / (TMAXG * TMAXG);
+}
+
+/* 한 걸음(Δt = 1분) 전진. 전진 오일러법.
+   ev = { light, bolusMU, useOpto } */
+function step(s, P, t, ev) {
+  const d = derive(P);
+  const G = s.Q1 / d.VG;
+
+  /* 인슐린 비의존 제거 — G가 4.5 mmol/L 미만이면 비례 축소 */
+  const F01c = G >= F01C_KNEE ? d.F01 : d.F01 * G / F01C_KNEE;
+  /* 첫 항은 Q1 = VG·G 이므로 수학적으로 F01c 와 같다 */
+  const F01term = G > 1e-9 ? (F01c / (d.VG * G)) * s.Q1 : 0;
+  /* [I] 신장 배출 */
+  const FR = G >= G_RENAL ? 0.003 * (G - G_RENAL) * d.VG : 0;
+  /* [B] 장 흡수 */
+  const UG = mealUG(P, t);
+
+  /* ── 광유전학 경로: AND 게이트 → 1차 지연 → UI 에 직접 유입 ── */
+  const gate = ev.useOpto && ev.light && (G >= P.gth);
+  let R = s.R;
+  if (ev.useOpto) {
+    const Rtarget = gate ? P.Rmax * P.lint : 0;
+    R = s.R + DT * (Rtarget - s.R) / P.tau;
+    if (R < 0) R = 0;
+  } else {
+    R = 0;
+  }
+
+  /* ── 피하 경로 [H]: 기저 주입 + 주사 볼루스 ── */
+  const S1n = s.S1 + DT * (P.ub - s.S1 / TMAXI) + (ev.bolusMU || 0);
+  const S2n = s.S2 + DT * (s.S1 / TMAXI - s.S2 / TMAXI);
+  const UIsub = s.S2 / TMAXI;
+  const UI = UIsub + R;
+
+  /* [G] 혈중 인슐린 */
+  const In = s.I + DT * (UI / d.VI - KE * s.I);
+  /* [F] 인슐린 작용 */
+  const x1n = s.x1 + DT * (-KA1 * s.x1 + KB1 * s.I);
+  const x2n = s.x2 + DT * (-KA2 * s.x2 + KB2 * s.I);
+  const x3n = s.x3 + DT * (-KA3 * s.x3 + KB3 * s.I);
+
+  /* 간 포도당 생성은 음수가 될 수 없으므로 0에서 끊는다 (구현상의 처리) */
+  const EGP = Math.max(0, d.EGP0 * (1 - s.x3));
+
+  /* [C] [D] */
+  const dQ1 = -F01term - s.x1 * s.Q1 + K12 * s.Q2 - FR + UG + EGP;
+  const dQ2 = s.x1 * s.Q1 - (K12 + s.x2) * s.Q2;
+
+  return {
+    Q1: Math.max(0, s.Q1 + DT * dQ1),
+    Q2: Math.max(0, s.Q2 + DT * dQ2),
+    S1: Math.max(0, S1n),
+    S2: Math.max(0, S2n),
+    I:  Math.max(0, In),
+    x1: Math.max(0, x1n),
+    x2: Math.max(0, x2n),
+    x3: Math.max(0, x3n),
+    R, UI, gate
+  };
+}
+
+function glucoseOf(s, P) { return s.Q1 / (VG_PER_KG * P.W); }
+
+/* ══════════════════════════════════════════════════════════════════
+   3. 시뮬레이션 진행 — 세 경로를 같은 조건에서 동시에 계산한다
+      A 광유전학 · B 인슐린 주사 · Z 기저 인슐린만(참조)
+   ══════════════════════════════════════════════════════════════════ */
+const P = {
+  W: 70, G0: 10, ub: 7.3, DG: 60, mealT: 30, T: 360,
+  gth: 10, Rmax: 18, tau: 45, lint: 1,
+  lt0: 30, ldur: 120, dose: 2.5, it0: 30, speed: 20
 };
 
-const CAMP_MAX = 1.0;   // 상대값. ISR 식에 비율로만 들어간다.
-const T_END = 360;      // min
-const DT = 1;           // min, 전진 오일러법
-const SUB = 60;         // cAMP 전용 내부 루프 (1초 간격)
-
-/* ══════════════════════════════════════════════════════════════
-   슬라이더 정의 — 범위는 문헌에서 보고된 범위로 제한한다
-   ══════════════════════════════════════════════════════════════ */
-const SLIDERS = [
-  {g:'light',k:'intensity',  nm:'광 세기',        min:0,max:200,step:1,  def:50, u:'mW/cm²',
-   src:'Maharwal 2026', tip:'Maharwal 2026이 50·100·200 mW/cm²로 실험한 범위'},
-  {g:'light',k:'pulseSec',   nm:'1회 조사 시간',  min:1,max:30, step:1,  def:10, u:'초',
-   src:'Maharwal 2026', tip:'Maharwal 2026의 1·2·5·10·20·30초 조건. 단일 펄스 방식에서만 적용'},
-  {g:'light',k:'onSec',      nm:'ON 시간',        min:1,max:10, step:1,  def:5,  u:'초',
-   src:'Zhang 2017 / Ye 2011', tip:'Zhang 2017 및 Ye 2011의 5초 ON. 간헐 자극 방식에서만 적용'},
-  {g:'light',k:'offSec',     nm:'OFF 시간',       min:5,max:20, step:1,  def:10, u:'초',
-   src:'Zhang 2017 / Ye 2011', tip:'위 두 연구의 10초 OFF. 간헐 자극 방식에서만 적용'},
-  {g:'light',k:'lightTotal', nm:'총 조사 시간',   min:0,max:120,step:5,  def:30, u:'분',
-   src:'Zhang 2017', tip:'Zhang 2017의 30분 조사'},
-  {g:'light',k:'lightStart', nm:'조사 시작 시각', min:0,max:180,step:5,  def:0,  u:'분',
-   src:'가정', tip:'사양서에 없는 화면 조작용 값. 식사 시각과 맞춰 보라고 넣었습니다.'},
-  {g:'light',k:'trans',      nm:'조직 투과율',    min:0.1,max:5,step:0.1,def:0.74,u:'%',
-   src:'가정 — 문헌값 아님', tip:'피부 표면 세기(mW/cm²)와 세포 표면 반포화 상수(μW/mm²)의 단위·위치 차이를 메우려고 둔 가정값입니다. 기본값은 50 mW/cm²에서 A=0.5가 되도록 잡았습니다.'},
-
-  {g:'inj',  k:'units',      nm:'주사 단위',      min:0,max:15, step:0.5,def:5,  u:'U',
-   src:'임상 통상 범위', tip:'임상에서 1회 식사 보정에 쓰는 통상 범위'},
-  {g:'inj',  k:'injTime',    nm:'투여 시각',      min:0,max:180,step:5,  def:0,  u:'분',
-   src:'사양서', tip:'사양서는 t=0에 한 번에 투여. 슬라이더로 시각을 옮겨 볼 수 있습니다.'},
-
-  {g:'pat',  k:'W',          nm:'체중',           min:40,max:100,step:1, def:60, u:'kg',
-   src:'Cairoli 2020', tip:'고등학생~성인 범위. Cairoli 2020은 100 kg 사용'},
-  {g:'pat',  k:'SI',         nm:'인슐린 민감도 S_I',min:1.0,max:8.0,step:0.1,def:2.5,u:'×10⁻⁴',
-   src:'1형 당뇨 ≈ 2.5', tip:'1형 당뇨 약 2.5, 정상 약 7~8. 단위는 min⁻¹·(μU/mL)⁻¹'},
-  {g:'pat',  k:'G0',         nm:'초기 혈당',      min:80,max:300,step:5, def:180,u:'mg/dL',
-   src:'식전 고혈당 가정', tip:'식전 고혈당 상태를 가정한 범위'},
-
-  {g:'imm',  k:'beta0',      nm:'초기 기능성 β세포 비율',min:10,max:100,step:5,def:100,u:'%',
-   src:'가상값 — 실제 환자 수치 아님', tip:'인슐린을 만들 수 있는 β세포가 처음에 얼마나 남아 있는지입니다. 100%면 빛을 받는 세포가 온전한 상태, 낮을수록 이미 많이 파괴된 상태입니다. 실제 환자 수치가 아닌 가상값입니다.'},
-
-  {g:'meal', k:'carbs',      nm:'탄수화물 섭취량',min:0,max:100,step:5,  def:60, u:'g',
-   src:'Zhang/Liu 계열 표준 식사', tip:'Zhang/Liu 계열 연구의 표준 식사 60 g'},
-  {g:'meal', k:'mealTime',   nm:'섭취 시각',      min:0,max:180,step:5,  def:0,  u:'분',
-   src:'가정', tip:'사양서에 없는 화면 조작용 값입니다.'},
-];
-
-const P = {lightMode:'cont', immune:'none'};
-SLIDERS.forEach(s => P[s.k] = s.def);
-
-/* 시나리오 — 인슐린 분비 배수 f_max */
-const SCEN = [
-  {f:2.0, nm:'보수적',  src:'Chen 2024',       color:'#8fbfbd', on:true},
-  {f:3.5, nm:'대표값',  src:'Zhang 2017',      color:'#2f7d7b', on:true},
-  {f:5.0, nm:'낙관적',  src:'Reinbothe 2014',  color:'#17504e', on:true},
-];
-let overlay = true, showBand = true;
-
-/* ══════════════════════════════════════════════════════════════
-   계산 — 매 1분마다 사양서의 1~5단계를 순서대로 실행
-   mode: 'control'(식사만) | 'injection'(주사) | 'light'(광유전학)
-   ══════════════════════════════════════════════════════════════ */
-function simulate(mode, fmax) {
-  const W = P.W;
-  const VI = VI_PER_KG * W;            // L
-  const SI = P.SI * 1e-4;              // min^-1 (uU/mL)^-1
-
-  // t=0을 정상상태로 맞추는 초기화 (세 방식이 같은 인슐린 상태에서 출발하도록)
-  const Iss = ub / (VI * ke);          // mU/L = uU/mL
-  const X0  = SI * Iss;
-  const Gb  = P.G0 * (SG + X0) / SG;   // 인슐린 작용이 없을 때의 혈당 기준선
-  const ISRbase = ub / (P.G0 / (P.G0 + K_G));   // 빛 OFF 기저분비 = 기저 주입률
-
-  let G = P.G0, I = Iss, X = X0, Ra1 = 0, Ra = 0;
-  let S1 = ub * tmaxI, S2 = ub * tmaxI;         // 피하 구획 정상상태
-  let cAMP = DARK_RATIO * CAMP_MAX;
-
-  const kImm = IMMUNE_K[P.immune] ?? 0;
-  const beta0 = P.beta0 / 100;
-
-  const out = {G:[], I:[], cAMP:[], beta:[]};
-
-  for (let t = 0; t <= T_END; t++) {
-    // ── 빛 → cAMP : 1초 간격 내부 루프
-    // tau_cAMP = 23초라 1분 간격 오일러법은 발산한다 (dt/tau = 2.6).
-    // ON/OFF 시간도 초 단위이므로 1초 간격이라야 점등 주기가 정확히 반영된다.
-    let cSum = 0;
-    for (let s = 0; s < SUB; s++) {
-      let L = 0;
-      if (mode === 'light') {
-        const ts = t * 60 + s;
-        const st = P.lightStart * 60, en = st + P.lightTotal * 60;
-        if (ts >= st && ts < en) {
-          const rel = ts - st;
-          let on;
-          if (P.lightMode === 'cont')      on = true;
-          else if (P.lightMode === 'duty') on = (rel % (P.onSec + P.offSec)) < P.onSec;
-          else                             on = (rel % 60) < P.pulseSec;
-          // mW/cm^2 -> uW/mm^2 는 ×10, 여기에 조직 투과율을 곱한다
-          if (on) L = P.intensity * 10 * (P.trans / 100);
-        }
-      }
-      const A = DARK_RATIO + (1 - DARK_RATIO) * L / (L + K_HALF);
-      cAMP += (DT / SUB) * (A * CAMP_MAX - cAMP) / TAU_CAMP;
-      cSum += cAMP;
-    }
-    const cAvg = cSum / SUB;
-
-    // ── 자가면역에 의한 기능성 β세포 비율 (가상값)
-    const beta = beta0 * Math.exp(-kImm * t);
-
-    // ── 2-A단계: 광유전학 인슐린 분비. 마지막 항이 포도당 의존성(저혈당 안전장치)
-    // beta를 곱하는 이유: 빛은 살아남은 β세포에만 작용하므로 세포가 줄면 분비도 준다.
-    // 주사 인슐린은 세포와 무관하게 들어가므로 beta를 곱하지 않는다. 이 차이가 광유전학의 한계다.
-    const ISR = mode === 'light'
-      ? ISRbase * (1 + (fmax - 1) * cAvg / CAMP_MAX) * G / (G + K_G) * beta
-      : 0;
-
-    out.G.push(G); out.I.push(I); out.cAMP.push(cAvg); out.beta.push(beta);
-
-    // ── 1단계: 식사로 들어오는 포도당 (2구획)
-    const uCHO = (t === P.mealTime) ? P.carbs * 1000 : 0;   // g -> mg/min
-    const dRa1 = -(Ra1 - AG * uCHO) / tmaxG;
-    const dRa  = -(Ra - Ra1) / tmaxG;
-
-    // ── 2-B단계: 주사 인슐린 (피하 2구획)
-    let u = ub;
-    if (mode === 'injection' && t === P.injTime) u += P.units * 1000;  // U -> mU
-    const dS1 = u - S1 / tmaxI;
-    const dS2 = (S1 - S2) / tmaxI;
-
-    const dI = mode === 'light'
-      ? ISR / VI - ke * I                  // 분비 세포 → 혈중 (피하 지연 없음)
-      : S2 / (VI * tmaxI) - ke * I;        // 피하 → 혈중
-
-    // ── 3단계: 인슐린 작용 지연 (공통)
-    const dX = -p2 * X + p2 * SI * I;
-    // ── 4단계: 혈당 갱신 (공통)
-    const dG = -(SG + X) * G + SG * Gb + Ra / (V * W);
-
-    // ── 5단계: 다음 분으로
-    Ra1 += dRa1 * DT; Ra += dRa * DT;
-    S1  += dS1 * DT;  S2 += dS2 * DT;
-    I = Math.max(I + dI * DT, 0);
-    X = Math.max(X + dX * DT, 0);
-    G = Math.max(G + dG * DT, 1);
-  }
-  return out;
-}
-
-/* ══════════════════════════════════════════════════════════════
-   화면 만들기
-   ══════════════════════════════════════════════════════════════ */
-/* 슬라이더 트랙 채움 비율 — 트랙 그라디언트가 참조하는 --p 를 갱신한다 */
-function setFill(inp) {
-  const mn = +inp.min, mx = +inp.max;
-  inp.style.setProperty('--p', (mx > mn ? (inp.value - mn) / (mx - mn) * 100 : 0).toFixed(2) + '%');
-}
-
-function buildSliders() {
-  for (const s of SLIDERS) {
-    const d = document.createElement('div');
-    d.className = 'sl';
-    d.id = 'sl-' + s.k;
-    d.innerHTML =
-      `<div class="top"><span class="nm">${s.nm} <span class="info" data-tip="${s.tip}">i</span></span>
-       <span class="vv"><span id="v-${s.k}"></span> ${s.u}</span></div>
-       <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.def}" id="i-${s.k}">
-       <div class="src">${s.src}</div>`;
-    document.getElementById('g-' + s.g).appendChild(d);
-    const inp = d.querySelector('input');
-    setFill(inp);
-    inp.addEventListener('input', () => {
-      P[s.k] = parseFloat(inp.value);
-      document.getElementById('v-' + s.k).textContent = inp.value;
-      setFill(inp);
-      render();
-    });
-    document.getElementById('v-' + s.k).textContent = s.def;
-  }
-}
-
-/* 점등 방식에 따라 관계없는 슬라이더를 흐리게 */
-function syncLightMode() {
-  const show = {pulseSec:'pulse', onSec:'duty', offSec:'duty'};
-  for (const [k, m] of Object.entries(show)) {
-    const el = document.getElementById('sl-' + k);
-    const act = P.lightMode === m;
-    el.style.opacity = act ? '1' : '.4';
-    el.querySelector('input').disabled = !act;
-  }
-}
-
-/* 정상 범위(70~180 mg/dL) 음영 플러그인 */
-const bandPlugin = {
-  id: 'normalBand',
-  beforeDatasetsDraw(c) {
-    const {ctx, chartArea:a, scales:{y}} = c;
-    if (!a || !c.options.normalBand) return;   // 혈당 그래프에서만 칠한다
-    const top = y.getPixelForValue(180), bot = y.getPixelForValue(70);
-    ctx.save();
-    ctx.fillStyle = 'rgba(93,145,112,.10)';
-    ctx.fillRect(a.left, Math.max(top, a.top), a.right - a.left,
-                 Math.min(bot, a.bottom) - Math.max(top, a.top));
-    ctx.restore();
-  }
+const SIM = {
+  running: false, started: false, t: 0,
+  A: null, B: null, Z: null,
+  light: false, schedInjDone: false, pendingBolus: 0,
+  injTimes: [], lightOnAt: null, optoStartAt: null,
+  hist: null, dirty: true, lastInjT: null
 };
-Chart.register(bandPlugin);
 
-/* 그래프 공통 표시 설정 — 계산·데이터와 무관한 겉모양만 정한다 */
+function blankHist(T) {
+  const n = T + 1, mk = () => new Array(n).fill(null);
+  return { GA: mk(), GB: mk(), GZ: mk(), IA: mk(), IB: mk(), IZ: mk() };
+}
+
+function resetSim() {
+  SIM.running = false; SIM.started = false; SIM.t = 0;
+  SIM.A = initState(P); SIM.B = initState(P); SIM.Z = initState(P);
+  SIM.light = false; SIM.schedInjDone = false; SIM.pendingBolus = 0;
+  SIM.injTimes = []; SIM.lightOnAt = null; SIM.optoStartAt = null;
+  SIM.lastInjT = null;
+  SIM.hist = blankHist(P.T);
+  record();
+  SIM.dirty = true;
+}
+
+function record() {
+  const i = SIM.t, h = SIM.hist;
+  if (i < 0 || i >= h.GA.length) return;
+  h.GA[i] = glucoseOf(SIM.A, P); h.IA[i] = SIM.A.I;
+  h.GB[i] = glucoseOf(SIM.B, P); h.IB[i] = SIM.B.I;
+  h.GZ[i] = glucoseOf(SIM.Z, P); h.IZ[i] = SIM.Z.I;
+}
+
+function setLight(on) {
+  if (SIM.light === on) return;
+  SIM.light = on;
+  if (on && SIM.lightOnAt === null) SIM.lightOnAt = SIM.t;
+  SIM.dirty = true;
+}
+
+function injectNow(doseU) {
+  if (doseU <= 0) return;
+  SIM.pendingBolus += doseU * 1000;   // U → mU
+  SIM.injTimes.push(SIM.t);
+  SIM.lastInjT = SIM.t;
+  SIM.dirty = true;
+}
+
+/* 한 분 전진 */
+function stepOnce() {
+  const t = SIM.t;
+
+  /* 예약된 광 조사 — 경계에서 상태를 바꾼다 */
+  if (P.ldur > 0) {
+    if (t === P.lt0) setLight(true);
+    if (t === P.lt0 + P.ldur) setLight(false);
+  }
+  /* 예약 투여 */
+  let bolus = SIM.pendingBolus; SIM.pendingBolus = 0;
+  if (P.it0 >= 0 && t === P.it0 && !SIM.schedInjDone && P.dose > 0) {
+    bolus += P.dose * 1000;
+    SIM.schedInjDone = true;
+    SIM.injTimes.push(t);
+    SIM.lastInjT = t;
+  }
+
+  SIM.A = step(SIM.A, P, t, { light: SIM.light, bolusMU: 0,     useOpto: true  });
+  SIM.B = step(SIM.B, P, t, { light: false,     bolusMU: bolus, useOpto: false });
+  SIM.Z = step(SIM.Z, P, t, { light: false,     bolusMU: 0,     useOpto: false });
+
+  if (SIM.optoStartAt === null && SIM.A.R > 0.5) SIM.optoStartAt = t;
+
+  SIM.t += DT;
+  record();
+  SIM.dirty = true;
+}
+</script>
+<style>
+@keyframes rise{0%{transform:translateY(0);opacity:0}18%{opacity:.95}
+  100%{transform:translateY(var(--dy,26px));opacity:0}}
+.idot{animation:rise 1.5s linear infinite;transform-box:view-box;transform-origin:center}
+</style>
+<script>
+"use strict";
+/* ══════════════════════════════════════════════════════════════════
+   4. 화면 — 계산 결과를 읽어 그리기만 한다
+   ══════════════════════════════════════════════════════════════════ */
+const $ = (id) => document.getElementById(id);
+const LAB = { mode: 'A' };
+const COL = { opto:'#1a7fd0', inject:'#7256c8', base:'#95acc6',
+              grid:'#eceff5', tick:'#6b8bb0', axis:'#dde4ed' };
+
+/* ── 그래프 ── */
 Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
 Chart.defaults.font.size = 11;
-Chart.defaults.color = '#6a83a0';
+Chart.defaults.color = COL.tick;
 
-const GRID = '#edf1f5', AXIS = '#dde4ea', TICK = '#6a83a0', AXTITLE = '#94a7bb';
-const TOOLTIP = {
-  backgroundColor:'#11263a', padding:11, cornerRadius:6, borderWidth:0,
-  titleFont:{size:11.5, weight:'600'}, bodyFont:{size:11.5}, bodySpacing:4,
-  boxWidth:8, boxHeight:8, boxPadding:4,
-  callbacks:{title:it=>it[0].label+'분'}
+const nowLine = {
+  id:'nowLine',
+  afterDatasetsDraw(c){
+    const a = c.chartArea; if (!a) return;
+    const x = c.scales.x.getPixelForValue(SIM.t);
+    if (x < a.left - 1 || x > a.right + 1) return;
+    const g = c.ctx;
+    g.save();
+    g.strokeStyle = '#11294a'; g.lineWidth = 1; g.setLineDash([3,3]);
+    g.beginPath(); g.moveTo(x, a.top); g.lineTo(x, a.bottom); g.stroke();
+    g.setLineDash([]); g.fillStyle = '#11294a';
+    g.beginPath(); g.arc(x, a.top, 2.5, 0, 6.3); g.fill();
+    g.restore();
+  }
 };
-// y축 눈금·격자 모양. 범위를 직접 지정하는 그래프에서도 같은 모양을 쓰려고 함수로 뺀다.
-const yStyle = (yTitle) => ({
-  title:{display:true, text:yTitle, color:AXTITLE, font:{size:11}},
-  grid:{color:GRID, drawTicks:false},
-  border:{display:false},
-  ticks:{color:TICK, padding:7}
-});
+const refLines = {
+  id:'refLines',
+  beforeDatasetsDraw(c){
+    if (!c.options.refLines) return;
+    const a = c.chartArea, y = c.scales.y; if (!a) return;
+    const g = c.ctx;
+    const rows = [[G_RENAL,'#dd6a2c','신장 배출 9'],[G_TARGET,'#2f8a5b','목표 6'],[G_HYPO,'#c6423c','저혈당 3.3']];
+    g.save(); g.setLineDash([4,4]); g.lineWidth = 1; g.font = '9.5px ' + Chart.defaults.font.family;
+    for (const [v,col,lab] of rows){
+      const py = y.getPixelForValue(v);
+      if (py < a.top || py > a.bottom) continue;
+      g.strokeStyle = col; g.globalAlpha = .55;
+      g.beginPath(); g.moveTo(a.left, py); g.lineTo(a.right, py); g.stroke();
+      g.globalAlpha = 1; g.fillStyle = col;
+      g.textAlign = 'right'; g.fillText(lab, a.right - 2, py - 3);
+    }
+    g.restore();
+  }
+};
+Chart.register(nowLine, refLines);
 
-const LABELS = Array.from({length: T_END + 1}, (_, i) => i);
-// step = 눈금 간격(분). 좁은 보조 그래프는 간격을 넓혀야 라벨이 겹치지 않는다.
-const baseOpts = (yTitle, step = 30) => ({
-  responsive:true, maintainAspectRatio:false, animation:false,
-  interaction:{mode:'index', intersect:false},
-  elements:{point:{radius:0}, line:{borderWidth:2, tension:.25}},
-  layout:{padding:{top:4, right:4}},
-  scales:{
-    x:{title:{display:true, text:'시간 (분)', color:AXTITLE, font:{size:11}},
-       grid:{color:GRID, drawTicks:false},
-       border:{color:AXIS},
-       // 눈금을 일정 간격으로 고정한다 (자동 선택에 맡기면 28·56처럼 어중간한 값이 나온다)
-       afterBuildTicks: a => { a.ticks = []; for (let v = 0; v <= T_END; v += step) a.ticks.push({value:v}); },
-       ticks:{autoSkip:false, maxRotation:0, callback: v => v, color:TICK, padding:7}},
-    y:{...yStyle(yTitle), beginAtZero:true}
-  },
-  plugins:{legend:{display:false}, tooltip:TOOLTIP}
-});
-
-let chG, chI, chC, chB;
-function initCharts() {
-  chG = new Chart(document.getElementById('cG'), {
-    type:'line', data:{labels:LABELS, datasets:[]},
-    options:{...baseOpts('혈당 (mg/dL)'), normalBand:true,
-      plugins:{legend:{display:true, position:'bottom', align:'start',
-                       labels:{boxWidth:22, boxHeight:2, font:{size:11}, color:TICK, padding:14}},
-               tooltip:TOOLTIP}}
-  });
-  chI = new Chart(document.getElementById('cI'), {
-    type:'line', data:{labels:LABELS, datasets:[]}, options:baseOpts('μU/mL', 90)
-  });
-  const cOpts = baseOpts('cAMP (상대값)', 90);
-  cOpts.scales.y = {...yStyle('cAMP (상대값)'), min:0, max:1};
-  chC = new Chart(document.getElementById('cC'), {
-    type:'line', data:{labels:LABELS, datasets:[]}, options:cOpts
-  });
-  const bOpts = baseOpts('β세포 (%)', 90);
-  bOpts.scales.y = {...yStyle('β세포 (%)'), min:0, max:100};
-  chB = new Chart(document.getElementById('cB'), {
-    type:'line', data:{labels:LABELS, datasets:[]}, options:bOpts
-  });
-}
-
-function render() {
-  syncLightMode();
-
-  const ctrl = simulate('control', 1);
-  const inj  = simulate('injection', 1);
-  // 동시 표시를 끄면 대표값 하나만 그린다 (켜져 있는 시나리오 중에서 고른다)
-  let act = SCEN.filter(s => s.on);
-  if (!overlay) act = [act.find(s => s.f === 3.5) || act[0]];
-  const lights = act.map(s => ({s, r: simulate('light', s.f)}));
-
-  /* ── 메인 그래프 ── */
-  const ds = [
-    {label:'대조군 (식사만)', data:ctrl.G, borderColor:'#98a4b0', borderDash:[5,4], borderWidth:1.8},
-    {label:'인슐린 주사',     data:inj.G,  borderColor:'#c2703c'},
-  ];
-
-  // f가 작을수록 인슐린이 적게 나와 혈당이 높다. 오름차순으로 넣어야 범례가 읽기 쉽다.
-  const sorted = [...lights].sort((a, b) => a.s.f - b.s.f);
-  const iFirst = ds.length;
-  sorted.forEach((l, j) => {
-    const last = j === sorted.length - 1;
-    ds.push({
-      label:`광유전학 f=${l.s.f.toFixed(1)} (${l.s.nm})`, data:l.r.G,
-      borderColor:l.s.color,
-      borderWidth: l.s.f === 3.5 ? 2.5 : 1.8,
-      // 상한~하한 사이를 반투명 밴드로 칠해 불확실성 범위를 시각화
-      fill: (overlay && showBand && last && sorted.length > 1) ? iFirst : false,
-      backgroundColor:'rgba(47,125,123,.13)'
-    });
-  });
-  chG.data.datasets = ds;
-  chG.update();
-
-  /* ── 보조 그래프 ── */
-  const main = lights.find(l => l.s.f === 3.5) || lights[0];
-  chI.data.datasets = [
-    {label:'대조군', data:ctrl.I, borderColor:'#98a4b0', borderDash:[5,4], borderWidth:1.8},
-    {label:'주사',   data:inj.I,  borderColor:'#c2703c'},
-    ...(main ? [{label:'광유전학', data:main.r.I, borderColor:'#2f7d7b'}] : [])
-  ];
-  chI.update();
-  chC.data.datasets = main
-    ? [{label:'cAMP', data:main.r.cAMP, borderColor:'#3b7ea1', fill:true, backgroundColor:'rgba(59,126,161,.12)'}]
-    : [];
-  chC.update();
-  chB.data.datasets = main
-    ? [{label:'기능성 β세포', data:main.r.beta.map(v => v * 100), borderColor:'#b05449',
-        fill:true, backgroundColor:'rgba(176,84,73,.08)'}]
-    : [];
-  chB.update();
-
-  /* ── 요약표 ── */
-  const stat = a => {
-    const peak = Math.max(...a), low = Math.min(...a);
-    const tir = 100 * a.filter(g => g >= 70 && g <= 180).length / a.length;
-    const hypo = a.filter(g => g < 70).length;
-    return {peak, low, tir, hypo};
+let cG, cI;
+function axisOpts(yTitle, refs){
+  return {
+    responsive:true, maintainAspectRatio:false, animation:false, spanGaps:false,
+    interaction:{mode:'index', intersect:false},
+    elements:{point:{radius:0}, line:{borderWidth:2, tension:.25}},
+    layout:{padding:{top:6, right:6}},
+    refLines: !!refs,
+    scales:{
+      x:{type:'linear', min:0, max:P.T,
+         title:{display:true, text:'시간 (분)', color:'#95acc6', font:{size:10.5}},
+         grid:{color:COL.grid, drawTicks:false}, border:{color:COL.axis},
+         ticks:{stepSize:60, autoSkip:false, maxRotation:0, color:COL.tick, padding:6}},
+      y:{beginAtZero:true,
+         title:{display:true, text:yTitle, color:'#95acc6', font:{size:10.5}},
+         grid:{color:COL.grid, drawTicks:false}, border:{display:false},
+         ticks:{color:COL.tick, padding:6}}
+    },
+    plugins:{
+      legend:{display:false},
+      tooltip:{backgroundColor:'#11294a', padding:10, cornerRadius:6, borderWidth:0,
+        titleFont:{size:11.5, weight:'600'}, bodyFont:{size:11.5}, bodySpacing:4,
+        boxWidth:8, boxHeight:8, boxPadding:4,
+        callbacks:{ title:(it)=> it[0].parsed.x + '분' }}
+    }
   };
+}
+function series(label, color, dashed){
+  return { label, data:[], borderColor:color, backgroundColor:color,
+           borderDash: dashed ? [5,4] : [], borderWidth: dashed ? 1.8 : 2 };
+}
+function buildCharts(){
+  const mk = (id, yTitle, refs) => new Chart($(id), {
+    type:'line',
+    data:{ datasets:[ series('광유전학', COL.opto, false),
+                      series('인슐린 주사', COL.inject, false),
+                      series('기저 인슐린만', COL.base, true) ] },
+    options: axisOpts(yTitle, refs)
+  });
+  cG = mk('cG', '혈당 (mmol/L)', true);
+  cI = mk('cI', '혈중 인슐린 (mU/L)', false);
+}
+
+/* 히스토리를 {x,y} 배열로 — 아직 계산되지 않은 구간은 넣지 않는다 */
+function pts(arr){
+  const o = [];
+  for (let i = 0; i <= SIM.t && i < arr.length; i++) if (arr[i] != null) o.push({x:i, y:arr[i]});
+  return o;
+}
+function pushCharts(){
+  const h = SIM.hist, showA = LAB.mode !== 'B', showB = LAB.mode !== 'A';
+  cG.data.datasets[0].data = showA ? pts(h.GA) : [];
+  cG.data.datasets[1].data = showB ? pts(h.GB) : [];
+  cG.data.datasets[2].data = pts(h.GZ);
+  cI.data.datasets[0].data = showA ? pts(h.IA) : [];
+  cI.data.datasets[1].data = showB ? pts(h.IB) : [];
+  cI.data.datasets[2].data = pts(h.IZ);
+  cG.options.scales.x.max = P.T; cI.options.scales.x.max = P.T;
+  cG.update('none'); cI.update('none');
+}
+
+/* ── 모니터 ── */
+function gState(g){
+  if (g < G_HYPO) return ['저혈당','st-lo'];
+  if (g > G_RENAL) return ['고혈당','st-hi'];
+  if (g <= 10 && g >= 3.9) return ['목표 범위 근처','st-ok'];
+  return ['중간','st-ok'];
+}
+function renderMonitors(){
+  const useB = LAB.mode === 'B';
+  const s = useB ? SIM.B : SIM.A;
+  const g = glucoseOf(s, P);
+  $('monG').innerHTML = g.toFixed(1) + '<small>mmol/L</small>';
+  $('monGmg').textContent = '= ' + (g * MGDL).toFixed(0) + ' mg/dL';
+  const [txt, cls] = gState(g);
+  const el = $('monGst'); el.textContent = txt; el.className = 'state ' + cls;
+  $('monGsrc').textContent = useB ? '인슐린 주사' : '광유전학';
+  $('monGsrc').className = 'chip ' + (useB ? 'chip-inject' : 'chip-opto');
+  $('monPin').style.left = Math.max(0, Math.min(100, g / 22 * 100)) + '%';
+
+  $('monI').innerHTML = s.I.toFixed(1) + '<small>mU/L</small>';
+  $('monUI').innerHTML = 'U<sub>I</sub> = ' + s.UI.toFixed(1) + ' mU/min';
+  const ist = $('monIst');
+  if (s.UI > P.ub * 1.15){ ist.textContent = useB ? '주사 흡수 중' : '광 유도 분비 중'; ist.className = 'state st-ok'; }
+  else { ist.textContent = '기저'; ist.className = 'state st-ok'; }
+
+  if (LAB.mode === 'C'){
+    $('monGmg').textContent = '광유전학 ' + glucoseOf(SIM.A,P).toFixed(1)
+      + '  ·  주사 ' + glucoseOf(SIM.B,P).toFixed(1) + ' mmol/L';
+    $('monGsrc').textContent = '비교'; $('monGsrc').className = 'chip chip-soft';
+  }
+
+  const gOn = glucoseOf(SIM.A,P) >= P.gth;
+  $('monGate').innerHTML = 'AND 게이트 — 포도당 <b style="color:' + (gOn?'#2f8a5b':'#95acc6') + '">'
+    + (gOn?'ON':'OFF') + '</b> · 빛 <b style="color:' + (SIM.light?'#1a7fd0':'#95acc6') + '">'
+    + (SIM.light?'ON':'OFF') + '</b> → 발현 <b style="color:' + (SIM.A.gate?'#2f8a5b':'#95acc6') + '">'
+    + (SIM.A.gate?'ON':'OFF') + '</b>';
+
+  $('clockT').innerHTML = SIM.t + '<small>분</small>';
+}
+
+/* ── SVG 무대 ── */
+function dots(groupId, n, x0, y0, dy, color, rate){
+  const g = $(groupId);
+  if (g.childElementCount !== n){
+    g.innerHTML = '';
+    for (let i = 0; i < n; i++){
+      const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('r','3.4'); c.setAttribute('class','idot');
+      g.appendChild(c);
+    }
+  }
+  const kids = g.children;
+  for (let i = 0; i < kids.length; i++){
+    const c = kids[i];
+    c.setAttribute('cx', x0 + (i - (n-1)/2) * 22);
+    c.setAttribute('cy', y0);
+    c.setAttribute('fill', color);
+    c.style.opacity = rate > 0.02 ? '' : '0';
+    c.style.animationDuration = (2.4 - Math.min(1.6, rate * 1.6)).toFixed(2) + 's';
+    c.style.animationDelay = (i * 0.26).toFixed(2) + 's';
+    c.style.setProperty('--dy', dy + 'px');
+  }
+}
+function renderStageA(){
+  const on = SIM.light, lv = P.lint;
+  $('ledA').setAttribute('fill', on ? '#4db8f0' : '#22384f');
+  $('beamA').setAttribute('opacity', on ? (0.25 + 0.75 * lv).toFixed(2) : '0');
+  const act = SIM.A.R / Math.max(1, P.Rmax);
+  $('glowA').setAttribute('opacity', (act * 0.55).toFixed(3));
+  const cells = $('cellsA').children;
+  const lit = SIM.A.gate;
+  for (let i = 0; i < cells.length; i++){
+    cells[i].setAttribute('fill', lit ? '#3fa9e8' : (act > .05 ? '#2b6c99' : '#1d3a57'));
+    cells[i].setAttribute('stroke', lit ? '#8fd4f7' : '#2c4a69');
+    cells[i].setAttribute('stroke-width','1.2');
+  }
+  dots('dotsA', 5, 300, 192, 26, '#1a7fd0', act);
+  const g = glucoseOf(SIM.A, P), gOn = g >= P.gth;
+  let msg;
+  if (SIM.A.gate) msg = '포도당 ' + g.toFixed(1) + ' mmol/L ≥ ' + P.gth.toFixed(1)
+    + ' 이고 빛이 켜져 있어 인슐린 유전자 발현이 유도됩니다. 현재 분비 ' + SIM.A.R.toFixed(1) + ' mU/min.';
+  else if (!SIM.light && SIM.A.R > 0.5) msg = '빛이 꺼졌습니다. 새 발현 신호는 멈췄지만 이미 만들어진 분비가 τ = '
+    + P.tau + '분에 걸쳐 줄어듭니다. 현재 ' + SIM.A.R.toFixed(1) + ' mU/min.';
+  else if (SIM.light && !gOn) msg = '빛은 켜져 있지만 혈당 ' + g.toFixed(1) + ' mmol/L 가 기준 '
+    + P.gth.toFixed(1) + ' 미만이라 AND 게이트가 닫혀 있습니다 — 저혈당을 막는 안전 장치입니다.';
+  else msg = '빛이 꺼져 있어 새로운 인슐린 발현 신호가 없습니다.';
+  $('noteA').textContent = msg;
+}
+function renderStageB(){
+  const frac = P.dose / 15;
+  $('fillB').setAttribute('width', (6 + 120 * frac).toFixed(1));
+  $('plungeB').setAttribute('x', (18 + 108 * frac).toFixed(1));
+  $('doseB').textContent = P.dose.toFixed(1) + ' U';
+  const Smax = Math.max(500, P.ub * TMAXI + P.dose * 1000);
+  const h1 = Math.min(46, 46 * SIM.B.S1 / Smax), h2 = Math.min(46, 46 * SIM.B.S2 / Smax);
+  $('s1B').setAttribute('height', h1.toFixed(1)); $('s1B').setAttribute('y', (146 - h1).toFixed(1));
+  $('s2B').setAttribute('height', h2.toFixed(1)); $('s2B').setAttribute('y', (146 - h2).toFixed(1));
+  const extra = Math.max(0, SIM.B.UI - P.ub) / 40;
+  dots('dotsB', 5, 500, 196, 20, '#7256c8', extra);
+  const fresh = SIM.lastInjT !== null && (SIM.t - SIM.lastInjT) < 4;
+  $('dropB').setAttribute('opacity', fresh ? '0.95' : '0');
+  const n = SIM.injTimes.length;
+  $('noteB').textContent = n === 0
+    ? '주사 전입니다. 기저 인슐린만 공급되고 있습니다.'
+    : '투여 ' + n + '회 (' + SIM.injTimes.join(', ') + '분). S1 → S2 를 거쳐 혈액으로 들어오는 중이며, 현재 U'
+      + ' I = ' + SIM.B.UI.toFixed(1) + ' mU/min 입니다.';
+}
+
+/* ── 결과 표 ── */
+function stats(G, I, startAt){
+  let peak = -1e9, peakT = 0, low = 1e9, lowT = 0, inRange = 0, n = 0, hypo = null, target = null;
+  for (let i = 0; i <= SIM.t && i < G.length; i++){
+    const g = G[i]; if (g == null) continue;
+    n++;
+    if (g > peak){ peak = g; peakT = i; }
+    if (g < low){ low = g; lowT = i; }
+    if (g >= 3.9 && g <= 10) inRange++;
+    if (hypo === null && g < G_HYPO) hypo = i;
+    if (target === null && g <= G_TARGET) target = i;
+  }
+  return { peak, peakT, low, lowT, tir: n ? inRange / n * 100 : 0, hypo, target, startAt };
+}
+function renderTable(){
+  const h = SIM.hist;
   const rows = [
-    ['대조군 (식사만)', '#98a4b0', stat(ctrl.G)],
-    ['인슐린 주사', '#c2703c', stat(inj.G)],
-    ...lights.map(l => [`광유전학 f=${l.s.f.toFixed(1)} · ${l.s.nm}`, l.s.color, stat(l.r.G)])
+    ['광유전학', COL.opto, stats(h.GA, h.IA, SIM.optoStartAt)],
+    ['인슐린 주사', COL.inject, stats(h.GB, h.IB, SIM.injTimes.length ? SIM.injTimes[0] : null)],
+    ['기저 인슐린만', COL.base, stats(h.GZ, h.IZ, null)]
   ];
-  document.getElementById('tbl').innerHTML =
-    '<tr><th>방식</th><th>최고 혈당</th><th>최저 혈당</th><th>정상 범위 체류</th><th>저혈당 시간</th></tr>' +
-    rows.map(([n,c,s]) =>
-      `<tr><td class="nm" style="color:${c}">${n}</td><td>${s.peak.toFixed(0)}</td>
-       <td>${s.low.toFixed(0)}</td><td>${s.tir.toFixed(0)}%</td><td>${s.hypo}분</td></tr>`).join('');
-
-  buildInterp(ctrl, inj, main);
-
-  const pot = (AG * P.carbs * 1000 / (V * P.W)).toFixed(0);
-  document.getElementById('vwarn').innerHTML =
-    `<b>혈당 값이 임상보다 높게 나오는 이유</b> — 사양서의 V = 0.9 dL/kg는 흔히 쓰이는 값(약 1.6 dL/kg)보다 작아
-     식사 1회가 올릴 수 있는 혈당 총량이 커집니다. 지금 설정에서는 탄수화물 ${P.carbs} g이
-     최대 ${pot} mg/dL까지 올릴 수 있는 양입니다. 사양서 지시대로 V를 바꾸지 않았고,
-     이 값은 세 곡선에 똑같이 적용되므로 <b>방식 간 비교에는 영향이 없습니다</b>.`;
+  const mins = (v) => v == null ? '<span class="na">—</span>' : v + '분';
+  $('tbl').innerHTML =
+    '<tr><th>방식</th><th>현재 혈당</th><th>최고</th><th>최저</th>'
+    + '<th>인슐린 유입 시작</th><th>혈당 감소 시작</th><th>목표 6 도달</th><th>저혈당 3.3</th></tr>'
+    + rows.map(([nm, c, s], i) => {
+      const cur = [h.GA, h.GB, h.GZ][i][SIM.t];
+      return '<tr><td style="color:' + c + '">' + nm + '</td>'
+        + '<td>' + (cur == null ? '—' : cur.toFixed(1)) + '</td>'
+        + '<td>' + s.peak.toFixed(1) + '</td>'
+        + '<td>' + s.low.toFixed(1) + '</td>'
+        + '<td>' + mins(s.startAt) + '</td>'
+        + '<td>' + mins(SIM.t > 0 ? s.peakT : null) + '</td>'
+        + '<td>' + mins(s.target) + '</td>'
+        + '<td>' + (s.hypo == null ? '<span class="na">없음</span>'
+            : '<span style="color:#c6423c">' + s.hypo + '분</span>') + '</td></tr>';
+    }).join('');
 }
 
-/* ══════════════════════════════════════════════════════════════
-   결과 해석 — 지금 설정에서 왜 이런 그래프가 나왔는지 설명한다
-   ══════════════════════════════════════════════════════════════ */
-function buildInterp(ctrl, inj, main) {
-  const box = document.getElementById('interp');
-  if (!main) { box.innerHTML = ''; return; }
-
-  const pk = a => Math.max(...a);
-  const pC = pk(ctrl.G), pI = pk(inj.G), pL = pk(main.r.G);
-  const dropL = pC - pL, dropI = pC - pI;
-
-  // 세포 표면에 실제로 닿는 빛의 세기와 그때의 bPAC 활성도 A
-  const Lcell = P.intensity * 10 * (P.trans / 100);
-  const A = DARK_RATIO + (1 - DARK_RATIO) * Lcell / (Lcell + K_HALF);
-  const cMax = pk(main.r.cAMP);
-  const amp = 1 + (main.s.f - 1) * cMax;          // 분비가 기저의 몇 배가 되었는지
-  const betaEnd = main.r.beta[main.r.beta.length - 1] * 100;
-  const betaStart = main.r.beta[0] * 100;
-
-  const li = [];
-
-  // 1) 빛 → bPAC → cAMP → 분비 증폭 사슬
-  if (P.lightTotal > 0 && P.intensity > 0) {
-    li.push(`<b>빛 → bPAC → cAMP → 인슐린</b> — 광 세기 ${P.intensity} mW/cm²가 조직을 통과하면
-      세포 표면에서 ${Lcell.toFixed(1)} μW/mm²가 되고, 이때 bPAC 활성도 A는 <b>${A.toFixed(2)}</b>입니다
-      (A = L/(L + K₀.₅), K₀.₅ = 3.7). 그 결과 cAMP가 최대 <b>${cMax.toFixed(2)}</b>까지 쌓여
-      인슐린 분비가 기저의 <b>${amp.toFixed(2)}배</b>로 늘었습니다.`);
-  } else {
-    li.push(`<b>빛을 쪼이지 않은 상태입니다.</b> 광 세기나 총 조사 시간이 0이라 bPAC가 활성화되지 않고,
-      cAMP가 어둠 상태(1/300)에 머물러 인슐린 분비가 증폭되지 않습니다. 광 세기나 총 조사 시간을 올려 보세요.`);
-  }
-
-  // 2) 혈당 결과 비교
-  li.push(`<b>혈당 결과</b> — 최고 혈당이 대조군 ${pC.toFixed(0)}에서
-    광유전학은 <b>${pL.toFixed(0)} mg/dL</b>(${dropL >= 0 ? dropL.toFixed(0) + ' 낮음' : Math.abs(dropL).toFixed(0) + ' 높음'}),
-    주사는 <b>${pI.toFixed(0)} mg/dL</b>(${dropI.toFixed(0)} 낮음)이 되었습니다.
-    인슐린이 늘면 X(인슐린 작용)가 커지고, 혈당식의 −(SG + X)·G 항이 커져 혈당이 더 빨리 떨어집니다.`);
-
-  // 광유전학이 대조군보다 나빠진 경우 — 왜 그런지 설명해 준다
-  if (pL > pC) {
-    li.push(`<b>광유전학이 대조군보다 나쁜 이유</b> — 대조군은 기저 인슐린(펌프)을 계속 받지만,
-      광유전학은 그 기저량까지 β세포가 담당합니다. 지금처럼 β세포가
-      ${betaStart.toFixed(0)}%로 줄어 있으면 빛으로 증폭해도 기저량조차 채우지 못해
-      대조군보다 혈당이 높아집니다. <b>세포가 사라지면 빛을 쪼일 대상 자체가 없다</b>는 뜻이고,
-      이것이 광유전학이 자가면역을 해결하지 못할 때 생기는 가장 큰 문제입니다.`);
-  }
-
-  // 3) 자가면역 — 광유전학의 한계
-  if (P.immune !== 'none' || P.beta0 < 100) {
-    li.push(`<b>자가면역의 영향</b> — 기능성 β세포가 ${betaStart.toFixed(0)}%에서
-      ${betaEnd.toFixed(0)}%로 줄었습니다. 빛은 살아남은 세포에만 작용하므로 분비량이 그만큼 깎이지만,
-      <b>주사 인슐린은 세포와 무관하게 들어가므로 영향을 받지 않습니다.</b>
-      광유전학이 인슐린 분비를 조절하는 데는 도움이 되어도
-      <b>자가면역 반응 자체를 해결하지는 못한다</b>는 한계가 여기서 드러납니다.
-      (감소율은 실제 환자 수치가 아닌 가상값입니다.)`);
-  } else {
-    li.push(`<b>자가면역은 꺼져 있습니다.</b> β세포가 ${betaStart.toFixed(0)}%로 유지되는 상태입니다.
-      왼쪽 "자가면역 설정"에서 공격 강도를 약함·강함으로 바꾸면,
-      β세포가 줄 때 광유전학만 효과가 떨어지고 주사는 그대로인 것을 볼 수 있습니다.`);
-  }
-
-  // 4) 저혈당 안전장치
-  const minL = Math.min(...main.r.G), minI = Math.min(...inj.G);
-  li.push(`<b>저혈당 안전장치</b> — 분비식의 G/(G + 150) 항 때문에 혈당이 낮아지면 빛을 계속 켜도
-    분비가 줄어듭니다. 지금 최저 혈당은 광유전학 ${minL.toFixed(0)}, 주사 ${minI.toFixed(0)} mg/dL입니다.
-    주사는 한 번 넣으면 되돌릴 수 없지만, 광유전학은 혈당을 따라 분비가 조절된다는 점이 다릅니다.`);
-
-  // 5) 타이밍
-  if (P.lightTotal > 0 && P.lightStart + P.lightTotal < 40) {
-    li.push(`<b>참고</b> — 식사 포도당은 약 40분 뒤에 가장 많이 들어오는데
-      (tmaxG = 40분) 조사가 ${P.lightStart + P.lightTotal}분에 끝납니다.
-      총 조사 시간을 늘리면 혈당이 오르는 구간을 더 덮을 수 있습니다.`);
-  }
-
-  box.innerHTML = `<h4>이 그래프가 왜 이렇게 나왔나</h4><ul>${li.map(s => `<li>${s}</li>`).join('')}</ul>`;
+/* ── 전체 갱신 ── */
+function render(){
+  renderMonitors();
+  if (LAB.mode === 'B') renderStageB(); else renderStageA();
+  if (LAB.mode === 'C') renderStageB();
+  pushCharts();
+  renderTable();
+  SIM.dirty = false;
 }
-
-/* ── 시나리오 버튼 ── */
-document.querySelectorAll('.scen .btn').forEach((b, i) => {
-  b.addEventListener('click', () => {
-    if (SCEN[i].on && SCEN.filter(s => s.on).length === 1) return;  // 최소 1개 유지
-    SCEN[i].on = !SCEN[i].on;
-    b.classList.toggle('on', SCEN[i].on);
-    render();
-  });
-});
-document.getElementById('tgOverlay').addEventListener('click', e => {
-  overlay = !overlay; e.target.classList.toggle('on', overlay); render();
-});
-document.getElementById('tgBand').addEventListener('click', e => {
-  showBand = !showBand; e.target.classList.toggle('on', showBand); render();
-});
-document.getElementById('lightMode').addEventListener('change', e => {
-  P.lightMode = e.target.value; render();
-});
-document.getElementById('immune').addEventListener('change', e => {
-  P.immune = e.target.value; render();
-});
-document.getElementById('reset').addEventListener('click', () => {
-  for (const s of SLIDERS) {
-    P[s.k] = s.def;
-    const inp = document.getElementById('i-' + s.k);
-    inp.value = s.def;
-    setFill(inp);
-    document.getElementById('v-' + s.k).textContent = s.def;
-  }
-  P.lightMode = 'cont';
-  document.getElementById('lightMode').value = 'cont';
-  P.immune = 'none';
-  document.getElementById('immune').value = 'none';
-  render();
-});
-
-/* ══════════════════════════════════════════════════════════════
-   단백질 구조 뷰어 — 3Dmol.js로 PDB에서 직접 받아온다
-   ══════════════════════════════════════════════════════════════ */
-// 계산식이 bPAC 기반이므로 bPAC 유사체를 맨 앞에 둔다. ChR2는 다른 방식이라 참고 탭으로 분리.
-const PDBS = [
-  {id:'5X4U', nm:'빛을 받는 효소 (이 모델)', cap:'OaPAC — 빛을 받아 cAMP를 만드는 광활성화 아데닐산 고리화효소입니다. bPAC와 57% 동일하며, bPAC 자체 구조는 PDB에 등록되어 있지 않아 유사체를 봅니다. 이 시뮬레이터의 계산식이 쓰는 단백질입니다.'},
-  {id:'4INS', nm:'분비되는 호르몬',  cap:'인슐린, X선 1.5 Å — β세포에서 분비되어 혈당을 낮춥니다.'},
-  {id:'6SOF', nm:'작용 지점',        cap:'인슐린 수용체 엑토도메인, cryo-EM — 인슐린이 여기에 붙어 세포에 신호를 보냅니다.'},
-  {id:'6EID', nm:'참고: ChR2 (다른 방식)', cap:'채널로돕신-2 (ChR2) 야생형, X선 2.39 Å — 빛을 받으면 열리는 양이온 통로입니다. 막 탈분극과 Ca²⁺ 신호로 분비를 촉진하는 방식이라 bPAC와 원리가 다르고, 이 시뮬레이터의 계산식에는 쓰이지 않습니다.'},
+</script>
+<script>
+"use strict";
+/* ══════════════════════════════════════════════════════════════════
+   5. 조작 — 입력을 P 에 반영하고 루프를 돌린다
+   ══════════════════════════════════════════════════════════════════ */
+const FIELDS = [
+  { id:'speed', k:'speed', fmt:v=>v+'×',            live:true  },
+  { id:'lt0',   k:'lt0',   fmt:v=>v+' 분',          live:true  },
+  { id:'ldur',  k:'ldur',  fmt:v=>v===0?'사용 안 함':v+' 분', live:true },
+  { id:'lint',  k:'lint',  fmt:v=>v+' %',           live:true, scale:0.01 },
+  { id:'gth',   k:'gth',   fmt:v=>v.toFixed(1)+' mM', live:true },
+  { id:'rmax',  k:'Rmax',  fmt:v=>v+' mU/min',      live:true  },
+  { id:'tau',   k:'tau',   fmt:v=>v+' 분',          live:true  },
+  { id:'dose',  k:'dose',  fmt:v=>v.toFixed(1)+' U',live:true  },
+  { id:'it0',   k:'it0',   fmt:v=>v<0?'예약 없음':v+' 분', live:true },
+  { id:'W',     k:'W',     fmt:v=>v+' kg',          live:false },
+  { id:'G0',    k:'G0',    fmt:v=>v.toFixed(1)+' mM', live:false },
+  { id:'ub',    k:'ub',    fmt:v=>v.toFixed(1)+' mU/min', live:false },
+  { id:'DG',    k:'DG',    fmt:v=>v+' g',           live:false },
+  { id:'mt',    k:'mealT', fmt:v=>v+' 분',          live:false },
+  { id:'T',     k:'T',     fmt:v=>v+' 분',          live:false }
 ];
-let viewer = null;
 
-function showPDB(i) {
-  const p = PDBS[i];
-  document.querySelectorAll('#pdbTabs .btn').forEach((b, j) => b.classList.toggle('on', i === j));
-  document.getElementById('pdbCap').textContent = `${p.id} — ${p.cap}`;
-  const box = document.getElementById('viewer');
-  if (typeof $3Dmol === 'undefined') {
-    box.innerHTML = '<div style="padding:20px;color:#6b7a8c;font-size:13px">' +
-      '3Dmol.js를 불러오지 못했습니다. 인터넷에 연결된 상태에서 열어 주세요.</div>';
-    return;
+function setFill(inp){
+  const mn = +inp.min, mx = +inp.max;
+  inp.style.setProperty('--p', (mx > mn ? (inp.value - mn)/(mx - mn)*100 : 0).toFixed(2) + '%');
+}
+function syncField(f){
+  const inp = $('i-' + f.id), raw = parseFloat(inp.value);
+  P[f.k] = f.scale ? raw * f.scale : raw;
+  $('v-' + f.id).textContent = f.fmt(raw);
+  setFill(inp);
+}
+function wireFields(){
+  for (const f of FIELDS){
+    const inp = $('i-' + f.id);
+    syncField(f);
+    inp.addEventListener('input', () => {
+      syncField(f);
+      if (!f.live){ resetSim(); rebuildAxis(); }
+      SIM.dirty = true;
+    });
   }
-  if (!viewer) viewer = $3Dmol.createViewer(box, {backgroundColor:'#f8fafb'});
-  viewer.clear();
-  $3Dmol.download('pdb:' + p.id, viewer, {}, () => {
-    viewer.setStyle({}, {cartoon:{color:'spectrum'}});
-    viewer.zoomTo();
-    viewer.render();
-  });
 }
-function buildTabs() {
-  const t = document.getElementById('pdbTabs');
-  PDBS.forEach((p, i) => {
-    const b = document.createElement('button');
-    b.className = 'btn' + (i === 0 ? ' on' : '');
-    b.innerHTML = `${p.nm} <small style="opacity:.7">${p.id}</small>`;
-    b.addEventListener('click', () => showPDB(i));
-    t.appendChild(b);
+function rebuildAxis(){
+  cG.options.scales.x.max = P.T; cI.options.scales.x.max = P.T;
+}
+function lockFields(lock){
+  document.querySelectorAll('[data-lock="1"]').forEach(d => {
+    d.classList.toggle('lock', lock);
+    d.querySelectorAll('input').forEach(i => i.disabled = lock);
   });
+  $('lockTag').textContent = lock ? 'RESET 후 변경 가능' : '변경 가능';
 }
 
-/* ── 상단 네비게이션: 보이는 섹션을 표시한다 (표시용, 계산과 무관) ── */
-(function navSpy() {
+/* ── 실행 상태 ── */
+function setRun(state){
+  const el = $('runState');
+  el.className = 'runstate' + (state === 'run' ? ' run' : state === 'pause' ? ' pause' : '');
+  el.textContent = state === 'run' ? '실행 중' : state === 'pause' ? '일시정지' : (SIM.t >= P.T ? '완료' : '대기');
+  $('bStart').textContent = state === 'run' ? 'START' : (SIM.started && state === 'pause' ? 'RESUME' : 'START');
+  $('bStart').disabled = state === 'run';
+  $('bPause').disabled = state !== 'run';
+  lockFields(SIM.started);
+}
+function start(){
+  if (SIM.t >= P.T) return;
+  SIM.running = true; SIM.started = true; lastTs = 0; setRun('run');
+}
+function pause(){ SIM.running = false; setRun('pause'); }
+function reset(){ SIM.running = false; resetSim(); setRun('idle'); rebuildAxis(); render(); }
+
+/* ── 애니메이션 루프: 계산과 그리기를 분리 ── */
+let lastTs = 0, acc = 0, lastDraw = 0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if (SIM.running){
+    if (!lastTs) lastTs = ts;
+    const dms = Math.min(300, ts - lastTs); lastTs = ts;
+    acc += dms * P.speed / 1000;             // 재생 속도: 1초당 P.speed 분
+    let guard = 0;
+    while (acc >= 1 && SIM.t < P.T && guard++ < 600){ stepOnce(); acc -= 1; }
+    if (SIM.t >= P.T){ SIM.running = false; acc = 0; setRun('idle'); }
+  } else { lastTs = 0; }
+  if (SIM.dirty && ts - lastDraw > 60){ render(); lastDraw = ts; }
+}
+
+/* ── 모드 전환 ── */
+function setMode(m){
+  LAB.mode = m;
+  document.querySelectorAll('#modeTabs .btn').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  $('stageA').hidden = (m === 'B');
+  $('stageB').hidden = (m === 'A');
+  SIM.dirty = true;
+}
+
+/* ── 광원 / 주사 버튼 ── */
+function paintLightBtn(){
+  const b = $('bLight');
+  b.classList.toggle('on', SIM.light);
+  b.setAttribute('aria-pressed', String(SIM.light));
+  b.textContent = SIM.light ? '청색광 ON' : '청색광 OFF';
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   6. SECTION 2 — AND 게이트 설명용 (실험실 계산과 무관)
+   ══════════════════════════════════════════════════════════════════ */
+function wireGateDemo(){
+  const st = { g:true, l:false };
+  const paint = () => {
+    const out = st.g && st.l;
+    $('gateG').classList.toggle('on', st.g);
+    $('gateG').textContent = st.g ? '고혈당' : '정상 혈당';
+    $('gateG').setAttribute('aria-pressed', String(st.g));
+    $('gateL').classList.toggle('on', st.l);
+    $('gateL').textContent = st.l ? 'ON' : 'OFF';
+    $('gateL').setAttribute('aria-pressed', String(st.l));
+
+    const gi = document.querySelector('#gIn circle'), li = document.querySelector('#lIn circle');
+    gi.setAttribute('fill', st.g ? '#5a4420' : '#2a2016');
+    gi.setAttribute('stroke', st.g ? '#c9922f' : '#4a3b27');
+    li.setAttribute('fill', st.l ? '#17496e' : '#10243a');
+    li.setAttribute('stroke', st.l ? '#4db8f0' : '#1d3a57');
+    $('wG').setAttribute('stroke', st.g ? '#c9922f' : '#2c3f55');
+    $('wL').setAttribute('stroke', st.l ? '#4db8f0' : '#2c3f55');
+    $('wOut').setAttribute('stroke', out ? '#2f8a5b' : '#2c3f55');
+    $('gateBody').setAttribute('stroke', out ? '#3fa06e' : '#2c3f55');
+    $('oBox').setAttribute('stroke', out ? '#3fa06e' : '#2c3f55');
+    $('oBox').setAttribute('fill', out ? '#13301f' : '#14243a');
+    $('oTxt').textContent = out ? 'ON' : 'OFF';
+    $('oTxt').setAttribute('fill', out ? '#5fcf96' : '#3d6287');
+    $('beam').setAttribute('opacity', st.l ? '1' : '0');
+
+    const box = $('gateOut');
+    box.classList.toggle('on', out);
+    box.querySelector('.big').textContent = out ? '인슐린 발현 ON' : '인슐린 발현 OFF';
+    box.querySelector('.sm').textContent = out
+      ? '포도당과 청색광이 모두 있어 UAS 프로모터에서 인슐린 유전자가 전사됩니다.'
+      : (st.l && !st.g ? '빛만으로는 켜지지 않습니다 — 저혈당을 막는 안전 장치입니다.'
+        : st.g && !st.l ? '포도당만으로는 켜지지 않습니다. 새 생산 신호가 없을 뿐, 이미 만들어진 인슐린이 사라지는 것은 아닙니다.'
+        : '두 입력이 모두 없어 발현이 꺼져 있습니다.');
+
+    document.querySelectorAll('#truth tr[data-g]').forEach(tr => {
+      tr.classList.toggle('hit', tr.dataset.g === (st.g?'1':'0') && tr.dataset.l === (st.l?'1':'0'));
+    });
+  };
+  $('gateG').addEventListener('click', () => { st.g = !st.g; paint(); });
+  $('gateL').addEventListener('click', () => { st.l = !st.l; paint(); });
+  paint();
+}
+
+/* ── 6단계 순차 강조 (화면에 보일 때만) ── */
+function wireSteps(){
+  const steps = Array.from(document.querySelectorAll('#steps .step'));
+  if (!steps.length) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let i = 0, timer = null;
+  const tick = () => { steps.forEach((s,k)=>s.classList.toggle('hot', k===i)); i = (i+1) % steps.length; };
+  const io = new IntersectionObserver(es => {
+    const vis = es[0] && es[0].isIntersecting;
+    if (vis && !timer){ tick(); timer = setInterval(tick, 1700); }
+    else if (!vis && timer){ clearInterval(timer); timer = null; steps.forEach(s=>s.classList.remove('hot')); }
+  }, { threshold: .25 });
+  io.observe($('steps'));
+}
+
+/* ── 상단 네비게이션 ── */
+function wireNav(){
   const links = Array.from(document.querySelectorAll('.nav a[href^="#"]'));
   const secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
   if (!secs.length || !('IntersectionObserver' in window)) return;
-  const mark = id => links.forEach(l =>
-    l.classList.toggle('cur', l.getAttribute('href') === '#' + id));
   const io = new IntersectionObserver(es => {
     const vis = es.filter(e => e.isIntersecting)
-                  .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-    if (vis.length) mark(vis[0].target.id);
-  }, {rootMargin: '-70px 0px -55% 0px', threshold: 0});
-  secs.forEach(x => io.observe(x));
-})();
+                  .sort((a,b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (!vis.length) return;
+    const id = vis[0].target.id;
+    links.forEach(l => l.classList.toggle('cur', l.getAttribute('href') === '#' + id));
+  }, { rootMargin:'-70px 0px -55% 0px', threshold:0 });
+  secs.forEach(s => io.observe(s));
+}
 
-/* ── 시작 ── */
-buildSliders();
-initCharts();
-render();
-buildTabs();
-window.addEventListener('load', () => showPDB(0));
+/* ══════════════════════════════════════════════════════════════════
+   7. 시작
+   ══════════════════════════════════════════════════════════════════ */
+function init(){
+  buildCharts();
+  wireFields();
+  resetSim();
+  rebuildAxis();
+
+  $('bStart').addEventListener('click', start);
+  $('bPause').addEventListener('click', pause);
+  $('bReset').addEventListener('click', reset);
+  $('bLight').addEventListener('click', () => { setLight(!SIM.light); paintLightBtn(); });
+  $('bInject').addEventListener('click', () => { injectNow(P.dose); if (LAB.mode === 'A') setMode('B'); });
+  document.querySelectorAll('#modeTabs .btn').forEach(b =>
+    b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  wireGateDemo();
+  wireSteps();
+  wireNav();
+
+  setMode('A');
+  setRun('idle');
+  render();
+  requestAnimationFrame(loop);
+
+  /* 광원 버튼 표시를 상태와 계속 맞춘다 (예약 조사로 바뀔 수 있으므로) */
+  setInterval(paintLightBtn, 120);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
 </script>
 </body>
 </html>
