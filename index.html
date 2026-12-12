@@ -160,6 +160,9 @@ p:last-child{margin-bottom:0}
 .field .top .vv,.field .top .derived{box-sizing:border-box;height:22px;
   display:inline-flex;align-items:center;padding:0 7px;line-height:1}
 .field .hint{margin-top:5px;font-size:10.5px;line-height:1.55;color:var(--navy-300)}
+.field .rng{margin-top:6px;font-size:10px;line-height:1.5;color:var(--navy-400)}
+.field .rng b{font-weight:650;color:var(--navy-500);font-family:var(--mono);
+  font-variant-numeric:tabular-nums}
 
 input[type=range]{--p:0%;-webkit-appearance:none;appearance:none;width:100%;height:16px;
   margin:0;background:transparent;cursor:pointer;display:block}
@@ -463,6 +466,24 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
 .swatch.d{border-top-style:dashed}
 .swatch.bd{height:9px;border-top:0;border-radius:2px;background:var(--opto-line)}
 
+/* 단계별 실험 가이드 */
+.exps{margin-top:18px;border:1px solid var(--rule);border-radius:var(--r);overflow:hidden}
+.exps > h4{font-size:13px;color:var(--navy-800);background:var(--paper-2);
+  padding:13px 18px;border-bottom:1px solid var(--rule);margin:0}
+.exp{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 13px;
+  padding:14px 18px;border-top:1px solid var(--rule-soft)}
+.exp:first-of-type{border-top:0}
+.exp .n{display:flex;align-items:center;justify-content:center;width:24px;height:24px;
+  border-radius:50%;background:var(--opto-soft);color:var(--opto);border:1px solid var(--opto-line);
+  font-family:var(--mono);font-size:11px;font-weight:700}
+.exp .ttl{font-size:13px;font-weight:650;color:var(--navy-800);margin-bottom:7px;
+  display:flex;align-items:center;min-height:24px}
+.exp dl{margin:0;display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 10px}
+.exp dt{font-size:10.5px;font-weight:650;color:var(--opto);padding-top:2px}
+.exp dd{margin:0;font-size:12px;line-height:1.7;color:var(--navy-500)}
+.exp dd b{color:var(--navy-700)}
+.exps .note{margin:0;border-radius:0;border-left:0;border-right:0;border-bottom:0}
+
 /* 용어 해설 */
 .glos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px}
 .gl{padding:12px 0;border-top:1px solid var(--rule-soft)}
@@ -511,7 +532,7 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
   .monitors{grid-template-columns:minmax(0,1fr)}
   .chartbox{height:215px}
   .mon .num{font-size:26px}
-  .result table{min-width:540px}
+  .result table{min-width:760px}
   .scrollhint{display:block;margin:0;padding:9px 12px;border-top:1px solid var(--rule-soft);
     font-size:11px;color:var(--navy-300);background:var(--paper-2)}
   .result th,.result td{white-space:nowrap}
@@ -819,6 +840,84 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
       </ol>
     </div>
 
+    <div class="exps">
+      <h4>단계별 실험 가이드 — 한 번에 한 가지만 바꾸기</h4>
+      <div class="note" style="border-top:0">
+        <b>가장 중요한 규칙:</b> 한 번에 <b>한 가지 값만</b> 바꾸고 나머지는 그대로 두세요.
+        두 개를 동시에 바꾸면 결과가 달라진 이유를 어느 쪽 탓으로도 돌릴 수 없습니다.
+        한 실험이 끝날 때마다 <b>모든 설정을 기본값으로</b> 버튼을 눌러 출발점으로 되돌아가면 됩니다.
+      </div>
+
+      <div class="exp"><div class="n">1</div><div>
+        <div class="ttl">기준선 만들기 — 아무것도 바꾸지 않고 한 번</div>
+        <dl>
+          <dt>조작</dt><dd>비교 탭 → <b>START</b> → 360분까지</dd>
+          <dt>볼 곳</dt><dd>비교표 전체</dd>
+          <dt>해석</dt><dd>앞으로 바꿀 모든 실험은 <b>이 표의 숫자와 비교</b>합니다.
+            최고·최저·목표 도달·목표 범위 체류 네 칸을 적어 두세요.</dd>
+        </dl>
+      </div></div>
+
+      <div class="exp"><div class="n">2</div><div>
+        <div class="ttl">이식량만 바꾸기 — 12배 → 1배</div>
+        <dl>
+          <dt>조작</dt><dd><b>생쥐와 같은 양 (1배)</b> 버튼 하나만. 다른 값은 그대로</dd>
+          <dt>볼 곳</dt><dd>혈당 그래프에서 <b>파란 선과 회색 점선의 간격</b>, 표의 목표 범위 체류</dd>
+          <dt>해석</dt><dd>생쥐 한 마리분을 체표면적 보정으로 옮기면 R_max 가 1.74 mU/min 까지
+            떨어져 <b>무처치(회색 점선)와 거의 구분되지 않습니다.</b> 기본값 12배는 "주사와 같은 총량"을
+            맞추려고 올려 둔 값이지 측정된 분비량이 아니라는 뜻입니다.</dd>
+        </dl>
+      </div></div>
+
+      <div class="exp"><div class="n">3</div><div>
+        <div class="ttl">발현 완료 시간만 바꾸기 — 120분 → 300분, 그리고 45분</div>
+        <dl>
+          <dt>조작</dt><dd><b>발현 완료 시간</b> 슬라이더 하나만</dd>
+          <dt>볼 곳</dt><dd>파란 τ 상자의 숫자, 표의 최고 혈당과 목표 6 도달</dd>
+          <dt>해석</dt><dd>느려질수록 <b>최고 혈당이 올라가고 도달이 늦어집니다.</b>
+            그런데 45분(τ 15분)까지 빠르게 내리면 목표에 <b>아예 닿지 않습니다</b> —
+            이유는 섹션 4의 "τ가 짧을 때 목표에 닿지 않는 이유"에 있습니다.</dd>
+        </dl>
+      </div></div>
+
+      <div class="exp"><div class="n">4</div><div>
+        <div class="ttl">빛 조건만 바꾸기 — 이식 깊이 0 → 1 mm (광원 출력도 같은 방법으로)</div>
+        <dl>
+          <dt>조작</dt><dd><b>이식 깊이</b> 슬라이더 하나만. 그다음 되돌리고 <b>광원 출력</b>만</dd>
+          <dt>볼 곳</dt><dd>파란 도달 광량 상자, 그리고 혈당 곡선</dd>
+          <dt>해석</dt><dd>깊이가 1 mm 깊어지면 도달 광량이 <b>100 % → 10 %</b>로 떨어집니다.
+            광원 출력을 10 %로 내린 것과 같은 효과이므로, <b>1 mm가 출력 10배에 맞먹는다</b>는
+            규모를 체감할 수 있습니다. 청색광 시스템의 핵심 제약이 여기에 있습니다.</dd>
+        </dl>
+      </div></div>
+
+      <div class="exp"><div class="n">5</div><div>
+        <div class="ttl">결론이 가정에 얼마나 기대는지 재 보기 — 환산 방식, 생체이용률</div>
+        <dl>
+          <dt>조작</dt><dd><b>환산 방식</b>을 단순 체중 비례로 한 번. 되돌린 뒤
+            <b>생체이용률 F</b>를 1.00 → 0.50 으로 한 번</dd>
+          <dt>볼 곳</dt><dd>표의 목표 6 도달과 목표 범위 체류, 그래프의 연한 띠 폭</dd>
+          <dt>해석</dt><dd>둘 다 <b>자료로 정해지지 않은 값</b>인데, 하나만 바꿔도 결과가 양 극단으로 갑니다.
+            환산 방식을 바꾸면 같은 이식량 12배가 R_max <b>256.8 mU/min</b>이 되어 혈당이
+            <b>1.3 mmol/L까지 떨어지고 저혈당이 256분</b> 이어집니다. 반대로 F 를 0.5로 내리면
+            목표에 <b>아예 닿지 못합니다.</b> 측정되지 않은 값 하나가 "위험한 과다"와 "효과 없음"을
+            가르는 셈이고, 이것이 우열을 말할 수 없는 이유입니다.</dd>
+        </dl>
+      </div></div>
+
+      <div class="exp"><div class="n">6</div><div>
+        <div class="ttl">두 그래프를 함께 읽기 — 인슐린이 먼저, 혈당이 나중</div>
+        <dl>
+          <dt>조작</dt><dd>없음. 기본 조건에서 돌리며 두 그래프를 번갈아 보기</dd>
+          <dt>볼 곳</dt><dd>혈중 인슐린 그래프가 <b>올라가기 시작하는 시각</b>과
+            혈당 그래프가 <b>꺾여 내려가기 시작하는 시각</b></dd>
+          <dt>해석</dt><dd>두 시각이 같지 않습니다. 인슐린이 들어와도 작용 상태(x1·x2·x3)가 쌓여야
+            혈당이 움직이기 때문입니다. <b>조사 시간 · 인슐린 최고 시각 · 혈당 회복 시각은
+            각각 다른 시간</b>이며, 이 셋을 섞어 읽는 것이 이 분야에서 가장 흔한 오해입니다.</dd>
+        </dl>
+      </div></div>
+    </div>
+
     <div class="readkey">
       <div><b><span class="swatch" style="color:var(--opto)"></span>파란 실선</b> — 광유전학으로 치료했을 때의 혈당입니다.</div>
       <div><b><span class="swatch" style="color:var(--inject)"></span>보라 실선</b> — 같은 환자에게 인슐린을 주사했을 때입니다.</div>
@@ -857,6 +956,11 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
           <button class="btn" id="bPause" disabled>PAUSE</button>
           <button class="btn" id="bReset">RESET</button>
         </div>
+        <div class="field" style="margin-top:-8px">
+          <button class="btn btn-ghost" id="bDefaults" style="width:100%">모든 설정을 기본값으로</button>
+          <div class="hint">RESET 은 시간만 0분으로 되돌리고 설정은 그대로 둡니다.
+            이 버튼은 <b>조작판의 모든 값</b>을 처음 상태로 되돌립니다.</div>
+        </div>
 
         <div class="field">
           <div class="top"><span class="nm">재생 속도</span><span class="vv" id="v-speed">20×</span></div>
@@ -881,6 +985,7 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
         <div class="field">
           <div class="top"><span class="nm">광원 출력 <span class="derived">조절</span></span>
             <span class="vv" id="v-lsrc">100 %</span></div>
+          <div class="rng">범위 <b>0~100 %</b> · GBOI 조사 조건(1 µmol m<sup>−2</sup>s<sup>−1</sup>) 대비 상대값</div>
           <input type="range" id="i-lsrc" min="0" max="100" step="5" value="100">
           <div class="hint"><b>GBOI가 쓴 조사 조건(1 µmol m⁻²s⁻¹)을 100 %</b>로 둔 상대값입니다.
             용량–반응 곡선이 없어 절대 단위(mW/cm²)로는 둘 수 없습니다.</div>
@@ -888,6 +993,7 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
         <div class="field">
           <div class="top"><span class="nm">이식 깊이 <span class="derived">조절</span></span>
             <span class="vv" id="v-depth">+0.0 mm</span></div>
+          <div class="rng">범위 <b>0~3 mm</b> · 1 mm당 90 % 감쇠 (Fekete 2017)</div>
           <input type="range" id="i-depth" min="0" max="3" step="0.1" value="0">
           <div class="hint">GBOI 생쥐 조건보다 <b>얼마나 더 깊은 곳</b>에 이식했는지입니다.
             청색광은 조직에서 1 mm마다 투과광이 약 90 % 줄어들므로(Fekete 2017),
@@ -898,7 +1004,7 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
         <div class="field">
           <div class="hint">도달 광량은 최대 분비 속도에 <b>비례해서</b> 곱해집니다.
             <span class="assume">가정값</span>
-            광 세기–분비 관계가 비례한다는 근거는 없습니다. Maharwal 2026은 MIN6 세포에서
+            광 세기–분비 관계가 비례한다는 근거는 없습니다. Maharwal 2026(2025년 온라인 선출판)은 MIN6 세포에서
             50 mW/cm²보다 <b>100·200 mW/cm²에서 분비가 더 낮았다</b>고 보고합니다 — 단조 증가조차
             아닙니다. GBOI는 한 가지 세기만 썼고 조사 파장도 명시하지 않았습니다.</div>
         </div>
@@ -906,6 +1012,7 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
         <div class="rail-h">AND 게이트</div>
         <div class="field">
           <div class="top"><span class="nm">고혈당 판정 기준</span><span class="vv" id="v-gth">10.0 mM</span></div>
+          <div class="rng">범위 <b>4~18 mM</b> · 기본 10 mM 은 GBOI Supp Fig S3 의 포화 지점</div>
           <input type="range" id="i-gth" min="4" max="18" step="0.5" value="10">
           <div class="hint">혈당이 이 값 이상일 때 포도당 입력을 ON으로 봅니다.
             기본값 10 mM은 GBOI가 비교한 네 조건(0·5·10·20 mM) 가운데
@@ -917,9 +1024,12 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
         <div class="field">
           <div class="top"><span class="nm">이식량 <span class="derived">조절</span></span>
             <span class="vv" id="v-implant">12.0 배</span></div>
+          <div class="rng">범위 <b>0~40 배</b> · 생쥐 1마리 분량이 1배</div>
           <input type="range" id="i-implant" min="0" max="40" step="0.1" value="12">
           <div class="hint">GBOI가 <b>생쥐 한 마리에 이식한 양을 1배</b>로 두고, 그 몇 배를
-            사람에게 이식했는지를 조절합니다. 분비 속도는 이 값에서 <b>계산됩니다</b>.</div>
+            사람에게 이식했는지를 조절합니다. 분비 속도는 이 값에서 <b>계산됩니다</b>.
+            <br><b>처음 상태(12배)는 주사 2.5 U와 총 인슐린 양이 같아지도록 맞춰 둔 것</b>이며,
+            생쥐 1배를 그대로 옮긴 양이 아닙니다.</div>
         </div>
         <div class="field">
           <div class="top"><span class="nm">생쥐 → 사람 환산 방식</span></div>
@@ -942,6 +1052,7 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
         <div class="field">
           <div class="top"><span class="nm">발현 완료 시간 <span class="derived">조절</span></span>
             <span class="vv" id="v-t95">120 분</span></div>
+          <div class="rng">범위 <b>15~540 분</b> · 측정값 없음, 세포 배양 보고에서 좁힌 가정 범위</div>
           <input type="range" id="i-t95" min="15" max="540" step="15" value="120">
           <div class="hint">빛을 켠 뒤 유전자 발현이 <b>사실상 끝나는(95 %) 데 걸리는 시간</b>입니다.
             세포 배양에서 보고된 값: <b>LuminON mRNA·단백질 2시간 이내</b>, <b>SOS 2시간에 전사 20배</b>,
@@ -950,6 +1061,18 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
         </div>
 
         <div class="implant" id="tauBox"></div>
+
+        <div class="field">
+          <div class="top"><span class="nm">생체이용률 F</span><span class="vv" id="v-F">1.00</span></div>
+          <div class="rng">범위 <b>0.01~1.00</b> · <span class="assume">문헌 없음 · 사용자 설정값</span></div>
+          <input type="range" id="i-F" min="0.01" max="1" step="0.01" value="1">
+          <div class="hint">세포가 내보낸 인슐린 가운데 <b>실제로 혈액에 도달하는 비율</b>입니다.
+            캡슐 막과 주변 조직을 통과하면서 얼마나 손실되는지를 잰 값이 <b>없어서</b> 기본값을
+            1.00(손실 0)으로 두었고, 그만큼 광유전학 쪽이 유리하게 그려집니다. Thomson et al. 2025는
+            피하 거대캡슐에서 <b>확산 전달이 가압 전달보다 크게 비효율적</b>이었다고 보고하지만,
+            캡슐 크기와 형태가 달라 그 수치를 그대로 대입하지는 않았습니다. 직접 낮춰 보면
+            손실이 결과를 얼마나 바꾸는지 확인할 수 있습니다.</div>
+        </div>
 
         <div class="rail-h">주사 조작</div>
         <div class="field">
@@ -1014,8 +1137,8 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
           </div>
           <div class="mon i">
             <div class="cap">혈중 인슐린</div>
-            <div class="num" id="monI">6.3<small>mU/L</small></div>
-            <div class="sub" id="monUI">U<sub>I</sub> = 7.3 mU/min</div>
+            <div class="num" id="monI">5.5<small>mU/L</small></div>
+            <div class="sub" id="monUI">U<sub>I</sub> = 6.4 mU/min</div>
             <div><span class="state st-ok" id="monIst">기저</span></div>
             <div class="sub" id="monGate" style="margin-top:11px">AND 게이트 — 포도당 ON · 빛 OFF</div>
           </div>
@@ -1152,6 +1275,24 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
           출발점이 되는 생쥐 측정값과 사람 세포 배양값 사이에는 종·조건의 간격이 남아 있습니다.
           그러므로 이 표는 두 방식의 우열을 보여주는 것이 아니라 <b>인슐린이 들어오는 경로와 시점이 다를 때
           혈당 곡선이 어떻게 달라지는지</b>를 보여줍니다.
+        </div>
+        <div class="result" style="margin-top:14px">
+          <h4>결과를 읽을 때 반드시 함께 보아야 할 네 가지</h4>
+          <ul class="list" style="padding:0 20px 18px">
+            <li><b>목표에 한 번 닿는 것과 안정적으로 유지하는 것은 다릅니다.</b> "목표 6 도달"은
+              곡선이 6 mmol/L을 <b>처음 지나간 시각</b>일 뿐입니다. 그 뒤 어디에 머무는지는
+              <b>목표 범위 체류</b> 칸이 말해 줍니다 — 먼저 닿고도 체류 시간이 더 짧을 수 있습니다.</li>
+            <li><b>혈당이 많이 내려가는 것은 좋은 결과가 아닙니다.</b> 최저 혈당과
+              <b>저혈당 3.3 미만 체류</b> 칸을 함께 보세요. 저혈당은 고혈당보다 훨씬 빨리 위험해지므로,
+              "더 많이 내렸다"를 성능으로 읽으면 안 됩니다.</li>
+            <li><b>그래프의 연한 띠는 통계적 신뢰구간이 아닙니다.</b> τ를 30분과 90분으로 바꿔
+              다시 계산한 <b>민감도 분석 결과</b>입니다. 측정의 오차 범위가 아니라
+              <b>모르는 매개변수를 바꿔 본 결과의 폭</b>이므로, "95 % 확률로 이 안에 있다"처럼
+              읽을 수 없습니다.</li>
+            <li><b>두 방식의 차이는 설정한 조건과 수학적 가정에서 나옵니다.</b> 이식량·환산 방식·
+              발현 완료 시간·생체이용률 가운데 하나만 바꿔도 순서가 뒤집힙니다. 어느 쪽이
+              임상적으로 낫다는 뜻이 아닙니다.</li>
+          </ul>
         </div>
       </div>
     </div>
@@ -1292,9 +1433,9 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
   <details>
     <summary>이 시뮬레이터가 직접 정한 값 — 논문 수치가 아님</summary>
     <ul class="list">
-      <li><b>광유전학 최대 분비 속도 R_max (기본 20.8 mU/min)</b> — <b>계산할 수 있습니다.</b>
+      <li><b>광유전학 최대 분비 속도 R_max (기본 20.9 mU/min)</b> — <b>계산할 수 있습니다.</b>
         GBOI 생쥐의 혈청 인슐린 상승폭(0.16 → 0.73 ng/mL)에 생쥐 인슐린 제거율과 분포 용적을 적용하면
-        분비 속도가 나오고, 사람으로 옮기면 <b>체표면적 보정 1.7 / 단순 체중 비례 21.4 mU/min</b>입니다
+        분비 속도가 나오고, 사람으로 옮기면 <b>체표면적 보정 1.74 / 단순 체중 비례 21.4 mU/min</b>입니다
         (계산 과정은 위 "R_max 를 자료에서 계산하기" 항목). 다만 환산 방식에 따라 <b>12배</b>가 벌어지고,
         GBOI가 단일 시점만 측정해 정상상태 가정이 성립하지 않으며 이식 세포 수도 밝히지 않아,
         어느 한 값을 정답으로 고를 수 없습니다.
@@ -1336,7 +1477,10 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
         이미 혈액에 들어간 인슐린은 k_e로 따로 소거됩니다.</li>
       <li><b>AND 게이트의 포도당 입력 기준 (기본 10 mmol/L)</b> — GBOI는 0·5·10·20 mM 네 조건을
         비교했고 <b>10 mM과 20 mM 사이에 유의차가 없었습니다</b>(Supp Fig S3). 즉 10 mM은 임의로 고른
-        배지 농도가 아니라 <b>반응이 포화되기 시작하는 지점</b>입니다. 다만 EC50은 논문에 제시되지
+        값이 아니라 <b>반응이 포화되기 시작하는 지점</b>입니다. 다만 이 네 조건은 모두
+        <b>세포 배양 배지의 포도당 농도</b>이고, 사람 혈액에서 잰 값이 아닙니다. 이 시뮬레이터는
+        그 배지 농도를 <b>모델 안의 판정 기준</b>으로 옮겨 쓴 것이지, 10 mmol/L이 사람의 생리학적
+        역치라는 뜻이 아닙니다. 다만 EC50은 논문에 제시되지
         않았으므로 더 정밀한 역치는 알 수 없습니다. 이를 "고혈당 판정" 기준으로 쓴 것은 <b>규칙 기반 단순화</b>이며,
         논문이 이 값을 체내 판정 역치로 제시한 것은 아닙니다.</li>
       <li><b>기저 인슐린 주입률 (70 kg에서 6.4 mU/min)</b> — 외부 값을 가져오지 않고
@@ -1350,9 +1494,11 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
         <b>피하 투여량</b>이라 그대로 넣으면 혈당이 1.6 mmol/L까지 내려갑니다 —
         같은 단위로 보여도 <b>대입하면 안 되는 값</b>입니다.
         어느 쪽을 쓰든 세 경로에 똑같이 적용되므로 방식 간 비교 자체에는 영향이 없습니다.</li>
-      <li><b>광유전학 쪽 흡수 지연 0분, 생체이용률 100 %</b> — 세포가 분비한 인슐린이
+      <li><b>광유전학 쪽 흡수 지연 0분, 생체이용률 기본 100 %</b> — 세포가 분비한 인슐린이
         <b>지체 없이, 손실 없이</b> 전부 혈액에 들어간다고 두었습니다. 이는 <b>문헌과 어긋나는
-        낙관적 가정</b>입니다. 아래 "모델의 한계"에서 근거와 함께 다룹니다.</li>
+        낙관적 가정</b>입니다. 손실 쪽은 조작판의 <b>생체이용률 F</b> 슬라이더로 직접 낮춰 볼 수
+        있게 열어 두었고(기본 1.00 = 현재 거동), 지연은 넣을 숫자가 없어 0분으로 두었습니다.
+        아래 "모델의 한계"에서 근거와 함께 다룹니다.</li>
       <li><b>초기 상태</b> — 기저 주입률에 대한 정상상태로 인슐린 쪽(I, x1~x3, S1, S2)을 맞추고,
         혈당은 사용자가 정한 초기값에서 출발합니다. 조직 구획 Q2는 dQ2/dt = 0을 만족하도록 역산합니다.</li>
     </ul>
@@ -1376,7 +1522,20 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
         표면적/부피 비가 다르고, 가압은 보조 장치이지 자연 분비가 아닙니다. 캡슐 내부 확산 지연
         1~5분(알지네이트 캡슐화 사람 췌도 1~2분)은 모두 <b>시험관 관류 조건</b>이고, 생체에서
         혈중에 나타나기까지의 지연은 확인된 값이 없습니다. 보정할 숫자가 없으므로 지연 0·손실 0을
-        유지했습니다. <b>따라서 이 그래프의 광유전학 곡선은 실제보다 빠르고 강하게 그려집니다.</b></li>
+        유지했습니다. <b>따라서 이 그래프의 광유전학 곡선은 실제보다 빠르고 강하게 그려집니다.</b>
+        <br><br><b>낙관적인 방향으로 작용하는 가정이 세 겹으로 쌓여 있습니다.</b>
+        <div class="tblscroll" style="margin:10px 0 4px"><table class="data">
+          <tr><th>가정</th><th>기본값</th><th>방향</th></tr>
+          <tr><td>이식량을 <b>주사량에 맞춘 12배</b>로 둠</td><td>R_max 20.9 mU/min</td>
+              <td>생쥐 1배를 체표면적 보정한 값(1.74 mU/min)의 <b>12배</b></td></tr>
+          <tr><td>생체이용률 F</td><td>1.00</td><td>손실 0 — <b>과대</b></td></tr>
+          <tr><td>흡수·확산 지연</td><td>0분</td><td>지연 0 — <b>과대</b></td></tr>
+        </table></div>
+        위 τ 민감도 분석도 이 기본 설정(R_max 20.9 mU/min)을 기준으로 삼습니다.
+        <b>환산 방식을 단순 체중 비례로 바꾸거나 이식량을 1배로 내리면 곡선의 위치가 크게 달라지므로,
+        조작판에서 두 방식을 모두 실행해 비교해 보시기 바랍니다.</b> 생체이용률 F 도 조작판에서
+        직접 낮춰 볼 수 있습니다 — F 를 0.5로만 내려도 기본 조건에서 광유전학은 목표 혈당에
+        닿지 못합니다.</li>
       <li><b>세포 배양 결과와 체내 결과의 구분</b> — GBOI의 "인슐린 mRNA 약 14배"(Fig 3D)는
         <b>HEK293T 세포 배양</b> 결과이지 생쥐 체내 결과가 아닙니다. 함께 인용되곤 하는
         "단백질 약 300배"는 전문 확인에서 뒷받침되지 않았고, 논문이 제시하는 큰 배수는
@@ -1388,6 +1547,14 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
         "15분 조사로 120분간 혈당이 조절되었다"고 해석할 수 없습니다.</li>
       <li><b>전사·번역 과정을 계산하지 않습니다</b> — 단백질의 결합, 전사, 번역은 모델에 없습니다.
         AND 게이트는 논리 관계로만 단순화했습니다.</li>
+      <li><b>게이트를 이상적인 ON/OFF 로 두었습니다 — 누출 발현이 없습니다</b> — 이 모델의 게이트는
+        조건을 만족하면 1, 아니면 0인 <b>완전한 논리 스위치</b>입니다. 실제 유전자 회로에는 빛이나
+        포도당이 없어도 프로모터가 조금씩 새는 <b>누출 발현(leaky expression)</b>이 있고, 반대로
+        조건이 모두 갖춰져도 발현이 100 %에 이르지 않습니다. GBOI 논문이 OFF 상태의 기저 발현량을
+        수치로 제시하지 않아 <b>넣을 값이 없어서</b> 0으로 두었습니다. 따라서 이 시뮬레이터의
+        "빛이 없으면 분비도 없다"는 거동은 <b>설계 의도를 이상화한 것</b>이며, 실제 시스템에서
+        OFF 상태의 분비가 정확히 0이라는 뜻이 아닙니다. 게이트 전환에 수치적 진동이 없다는 것은
+        따로 확인했습니다(위 τ 민감도 항목).</li>
       <li><b>저혈당 길항 조절 — 식은 있으나 넣지 못했습니다</b> — Wendt et al. 2017이 글루카곤
         자극과 인슐린 억제를 EGP에 곱셈으로 적용하는 확장 구조와 상수(E_max 56~84 µmol/kg/min,
         C_E50 141~436 pg/mL)를 제시합니다. E_max는 70 kg에서 EGP0의 약 3.5~5배에 해당합니다.
@@ -1407,7 +1574,8 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
         <b>19.2 mU/L</b>를 넘으면 작동합니다.</li>
       <li><b>깊이에 따른 감쇠는 계산하지만, 그 계산의 바탕은 단순화되어 있습니다</b> — 세포에 닿는
         빛(<b>도달 광량</b>)은 사용자가 정한 <b>광원 출력</b>과 <b>이식 깊이</b>에서
-        <b>도달 광량 = 광원 출력 × 10<sup>−깊이(mm)</sup></b>로 계산됩니다. 청색광(약 470 nm)은
+        <b>도달 광량 = 광원 출력 × 10<sup>−깊이(mm)</sup></b>로 계산됩니다. 청색광(이 페이지에서
+        쓰는 <b>약 470 nm는 청색광 시스템의 대표값</b>이며 GBOI가 밝힌 파장이 아닙니다)은
         피부·조직을 <b>0.5~1 mm</b>밖에 통과하지 못하고 1 mm 깊이에서 투과광이 <b>약 90 % 감소</b>합니다
         (Fekete et al., <i>Sci Rep</i> 2017). 적색광은 2.8~4 mm까지 들어가므로, 적색광 시스템(FAID·REDMAP·REDLIP)이
         따로 개발된 이유가 여기에 있습니다. GBOI는 털을 민 생쥐 등쪽 피하에 이식하고 케이지 위
@@ -1489,25 +1657,46 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
   <details>
     <summary>τ 민감도 분석 — 결론이 τ에 얼마나 기대고 있는가</summary>
     <p style="font-size:12.5px;color:var(--navy-500)">τ를 측정할 수 없으므로, 숫자를 고르는 대신
-      <b>τ를 바꿔 가며 결과가 얼마나 달라지는지</b>를 그대로 적습니다. 기본 시나리오(70 kg,
-      초기 10 mmol/L, 탄수화물 60 g, 조사 30~150분, R_max 21 mU/min)에서 τ만 바꾼 결과입니다.</p>
+      <b>τ를 바꿔 가며 결과가 얼마나 달라지는지</b>를 그대로 적습니다. <b>기본 설정 그대로</b>
+      (70 kg, 초기 10 mmol/L, 탄수화물 60 g, 조사 30~150분, 이식량 12배 · 체표면적 보정 =
+      R_max <b>20.9 mU/min</b>, 생체이용률 1.00)에서 τ만 바꿔 이 페이지의 계산기로 직접 돌린
+      결과입니다. 목표 범위는 3.9~10 mmol/L 체류 시간입니다.</p>
     <table class="data">
-      <tr><th>τ</th><th>최고 혈당</th><th>최저 혈당</th><th>목표 6 도달</th><th>360분 값</th></tr>
-      <tr><td>15분</td><td>13.76</td><td>6.86</td><td>미도달</td><td>7.19</td></tr>
-      <tr><td>30분</td><td>14.64</td><td>5.66</td><td>224분</td><td>5.76</td></tr>
-      <tr><td><b>45분 (기본)</b></td><td><b>15.24</b></td><td><b>5.34</b></td><td><b>242분</b></td><td><b>5.35</b></td></tr>
-      <tr><td>60분</td><td>15.70</td><td>5.18</td><td>263분</td><td>5.18</td></tr>
-      <tr><td>90분</td><td>16.38</td><td>5.28</td><td>303분</td><td>5.28</td></tr>
-      <tr><td>120분</td><td>16.85</td><td>5.66</td><td>338분</td><td>5.66</td></tr>
+      <tr><th>τ</th><th>최고 혈당</th><th>최저 혈당</th><th>목표 6 도달</th><th>360분 값</th><th>목표 범위 체류</th></tr>
+      <tr><td>15분</td><td>13.77</td><td>6.91</td><td>미도달</td><td>7.23</td><td>71 %</td></tr>
+      <tr><td>30분</td><td>14.65</td><td>5.70</td><td>228분</td><td>5.80</td><td>68 %</td></tr>
+      <tr><td><b>40분 (기본 · 발현 완료 120분 ÷ 3)</b></td><td><b>15.08</b></td><td><b>5.49</b></td><td><b>239분</b></td><td><b>5.50</b></td><td><b>65 %</b></td></tr>
+      <tr><td>45분</td><td>15.26</td><td>5.39</td><td>245분</td><td>5.39</td><td>64 %</td></tr>
+      <tr><td>60분</td><td>15.72</td><td>5.23</td><td>267분</td><td>5.23</td><td>61 %</td></tr>
+      <tr><td>90분</td><td>16.39</td><td>5.33</td><td>307분</td><td>5.33</td><td>55 %</td></tr>
+      <tr><td>120분</td><td>16.86</td><td>5.72</td><td>342분</td><td>5.72</td><td>50 %</td></tr>
     </table>
     <div class="note" style="margin-top:14px">
-      <b>읽는 법</b> — 같은 조건의 인슐린 주사는 최고 13.84, 목표 6 도달 272분입니다.
+      <b>읽는 법</b> — 같은 조건의 인슐린 주사는 최고 13.84, 목표 6 도달 272분, 목표 범위 체류 66 %입니다.
       τ가 30분이면 광유전학이 주사보다 빨리 목표에 닿고, τ가 90분이면 늦게 닿으며,
       τ가 15분이면 혈당이 애초에 많이 오르지 않아 비교 자체가 달라집니다.
+      목표 범위 체류로 보면 오히려 <b>τ가 짧을수록 좋습니다</b> — 도달 시각 하나만 보면
+      순위가 뒤집힌다는 뜻이고, 이것이 지표를 여러 개 함께 보아야 하는 이유입니다.
       즉 <b>τ를 모르면 두 방식의 우열을 말할 수 없습니다.</b>
       이 시뮬레이터가 "어느 쪽이 낫다"가 아니라 "경로와 시점이 다르면 곡선이 어떻게 달라지는가"를
       보여주는 도구인 이유가 여기에 있습니다.
     </div>
+
+    <h4 style="margin-top:18px">τ가 짧을 때 목표에 닿지 않는 이유</h4>
+    <p style="font-size:12.5px;color:var(--navy-500)">이 결과는 생물학이 아니라 <b>AND 게이트의 구조</b>에서
+      나옵니다. 혈당이 판정 기준(10 mM) 아래로 내려가는 순간 R_target 이 0이 되므로,</p>
+    <ul class="list">
+      <li><b>τ가 짧으면</b> R 이 즉시 따라 내려가 분비가 끊기고, 혈당은 10 mM 부근에 머무릅니다.</li>
+      <li><b>τ가 길면</b> 게이트가 닫힌 뒤에도 R 이 천천히 감쇠하며, 남은 꼬리가 혈당을 그 아래로 밀어냅니다.</li>
+    </ul>
+    <p style="font-size:12.5px;color:var(--navy-500)">즉 이 모델에서 목표 6.0 mmol/L 도달은
+      <b>지연이 충분히 느려서 게이트를 지나쳐 가는 것</b>에 의존합니다.
+      다만 이 거동이 모델만의 인공적 결과라고 보기는 어렵습니다. GBOI는 전사 유도형이므로 빛이 꺼지거나
+      게이트가 닫혀도 이미 전사된 mRNA 와 번역된 단백질이 남아, 실제 시스템에서도 같은 꼬리가 존재할
+      것으로 <b>예상됩니다</b> — 다만 이것은 기전에서 끌어낸 추론이고 GBOI 가 측정한 값은 아닙니다.
+      <br>게이트 전환에 <b>수치적 진동(chattering)은 없음을 확인했습니다.</b> 혈당이 9.5~10.5 mM
+      구간을 지나는 동안 매 분의 게이트 상태를 기록해 보면, 조사를 360분 내내 켜 둔 경우에도
+      상태 변화는 <b>켜짐 1회 · 꺼짐 1회뿐</b>입니다. 그래서 히스테리시스는 넣지 않았습니다.</p>
     <h4 style="margin-top:18px">τ만의 몫은 얼마인가</h4>
     <p style="font-size:12.5px;color:var(--navy-500)">빛을 켠 뒤 혈당이 내려가기까지 걸리는 시간은
       τ만으로 정해지지 않습니다. 인슐린이 분포하고(k_e), 작용 상태 x1·x2·x3가 쌓이고(k_a1 = 0.006 min⁻¹),
@@ -1576,7 +1765,7 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
       <div class="gl"><div class="t">프로모터 <span class="en">promoter</span></div><p>유전자 바로 앞에 붙어 <b>언제 그 유전자를 켤지</b>를 결정하는 DNA 구간입니다. GBOI는 포도당에 반응하는 GIP 프로모터를 써서 "포도당이 있을 때"라는 조건을 만듭니다.</p></div>
       <div class="gl"><div class="t">전사 · 번역 <span class="en">transcription · translation</span></div><p>DNA의 정보를 mRNA로 옮기는 것이 <b>전사</b>, mRNA를 보고 단백질을 만드는 것이 <b>번역</b>입니다. 둘 다 시간이 걸리고, 이 시간이 아래 τ의 정체입니다.</p></div>
       <div class="gl"><div class="t">전사 유도형 · 과립 방출형</div><p><b>전사 유도형</b>은 빛을 받으면 인슐린을 <b>새로 만들기 시작</b>하므로 느립니다. <b>과립 방출형</b>은 세포가 이미 만들어 저장해 둔 인슐린을 내보내므로 빠릅니다. GBOI는 전사 유도형이라, <b>빛을 켠다고 인슐린이 즉시 쏟아지지 않습니다.</b></p></div>
-      <div class="gl"><div class="t">청색광 <span class="en">≈470 nm</span></div><p>파란색 빛입니다. GBOI의 스위치가 반응하는 빛이지만, <b>조직을 0.5~1 mm밖에 통과하지 못하는 것</b>이 이 방식의 가장 큰 물리적 한계입니다. 더 깊이 들어가는 적색광 시스템이 따로 개발되는 이유입니다.</p></div>
+      <div class="gl"><div class="t">청색광 <span class="en">blue light</span></div><p>파란색 빛입니다. GBOI의 LOV 스위치가 반응하는 빛이지만, <b>GBOI 논문은 조사 파장을 명시하지 않았습니다.</b> 이 페이지에 적힌 <b>약 470 nm는 청색광 시스템의 대표값</b>이고(조직 투과를 잰 Fekete 2017과 Maharwal의 실험 조건이 이 값입니다), GBOI에서 확인된 값이 아닙니다. 어느 쪽이든 <b>조직을 0.5~1 mm밖에 통과하지 못하는 것</b>이 이 방식의 가장 큰 물리적 한계이고, 더 깊이 들어가는 적색광 시스템이 따로 개발되는 이유입니다.</p></div>
     </div>
   </div>
 
@@ -1953,7 +2142,8 @@ function step(s, P, t, ev) {
   const S1n = s.S1 + DT * (P.ub - s.S1 / TMAXI) + (ev.bolusMU || 0);
   const S2n = s.S2 + DT * (s.S1 / TMAXI - s.S2 / TMAXI);
   const UIsub = s.S2 / TMAXI;
-  const UI = UIsub + R;
+  /* 세포가 내보낸 R 중 실제로 혈중에 도달하는 비율 — 측정값이 없어 사용자 설정값(기본 1.00) */
+  const UI = UIsub + R * P.F;
 
   /* [G] 혈중 인슐린 */
   const In = s.I + DT * (UI / d.VI - KE * s.I);
@@ -1991,7 +2181,7 @@ function glucoseOf(s, P) { return s.Q1 / (VG_PER_KG * P.W); }
 const P = {
   W: 70, G0: 10, ub: 6.4, DG: 60, mealT: 30, T: 360,
   gth: 10, implant: 12, scale: 'bsa', Rmax: 20.88,
-  t95: 120, tau: 40, lsrc: 100, depth: 0, lint: 1,
+  t95: 120, tau: 40, lsrc: 100, depth: 0, lint: 1, F: 1,
   lt0: 30, ldur: 120, dose: 2.5, it0: 30, speed: 20
 };
 
@@ -2077,7 +2267,7 @@ function stepOnce() {
 
   /* 기저를 뺀 순수 추가 인슐린 유입량. A의 피하 경로는 Z와 완전히 같으므로
      차이는 R 그대로이고, B의 차이는 볼루스가 만든 몫이다. */
-  SIM.cumA += SIM.A.R * DT;
+  SIM.cumA += SIM.A.R * P.F * DT;
   SIM.cumB += Math.max(0, SIM.B.UI - SIM.Z.UI) * DT;
 
   if (SIM.optoStartAt === null && SIM.A.R > 0.5) SIM.optoStartAt = t;
@@ -2328,17 +2518,20 @@ function renderStageB(){
 
 /* ── 결과 표 ── */
 function stats(G, I, startAt){
-  let peak = -1e9, peakT = 0, low = 1e9, lowT = 0, inRange = 0, n = 0, hypo = null, target = null;
+  let peak = -1e9, peakT = 0, low = 1e9, lowT = 0, inRange = 0, hypoMin = 0,
+      n = 0, hypo = null, target = null;
   for (let i = 0; i <= SIM.t && i < G.length; i++){
     const g = G[i]; if (g == null) continue;
     n++;
     if (g > peak){ peak = g; peakT = i; }
     if (g < low){ low = g; lowT = i; }
     if (g >= 3.9 && g <= 10) inRange++;
+    if (g < G_HYPO) hypoMin++;
     if (hypo === null && g < G_HYPO) hypo = i;
     if (target === null && g <= G_TARGET) target = i;
   }
-  return { peak, peakT, low, lowT, tir: n ? inRange / n * 100 : 0, hypo, target, startAt };
+  return { peak, peakT, low, lowT, tir: n ? inRange / n * 100 : 0,
+           tirMin: inRange, hypoMin, hypo, target, startAt, n };
 }
 function renderTable(){
   const h = SIM.hist;
@@ -2350,7 +2543,9 @@ function renderTable(){
   const mins = (v) => v == null ? '<span class="na">—</span>' : v + '분';
   $('tbl').innerHTML =
     '<tr><th>방식</th><th>현재 혈당</th><th>최고</th><th>최저</th>'
-    + '<th>인슐린 유입 시작</th><th>혈당 감소 시작</th><th>목표 6 도달</th><th>저혈당 3.3</th></tr>'
+    + '<th>인슐린 유입 시작</th><th>혈당 감소 시작</th><th>목표 6 도달</th>'
+    + '<th>목표 범위<br><small>3.9~10 체류</small></th>'
+    + '<th>저혈당 3.3<br><small>미만 체류</small></th><th>저혈당 3.3<br><small>최초</small></th></tr>'
     + rows.map(([nm, c, s], i) => {
       const cur = [h.GA, h.GB, h.GZ][i][SIM.t];
       return '<tr><td style="color:' + c + '">' + nm + '</td>'
@@ -2360,6 +2555,10 @@ function renderTable(){
         + '<td>' + mins(s.startAt) + '</td>'
         + '<td>' + mins(SIM.t > 0 ? s.peakT : null) + '</td>'
         + '<td>' + mins(s.target) + '</td>'
+        + '<td>' + s.tirMin + '분 <span class="na">('
+            + (s.n ? Math.round(s.tirMin / s.n * 100) : 0) + '%)</span></td>'
+        + '<td>' + (s.hypoMin === 0 ? '<span class="na">0분</span>'
+            : '<span style="color:#c6423c">' + s.hypoMin + '분</span>') + '</td>'
         + '<td>' + (s.hypo == null ? '<span class="na">없음</span>'
             : '<span style="color:#c6423c">' + s.hypo + '분</span>') + '</td></tr>';
     }).join('');
@@ -2397,6 +2596,7 @@ const FIELDS = [
   { id:'gth',   k:'gth',   fmt:v=>v.toFixed(1)+' mM', live:true },
   { id:'implant', k:'implant', fmt:v=>v.toFixed(1)+' 배',  live:true  },
   { id:'t95',   k:'t95',   fmt:v=>v+' 분',          live:true  },
+  { id:'F',     k:'F',     fmt:v=>v.toFixed(2),     live:true  },
   { id:'dose',  k:'dose',  fmt:v=>v.toFixed(1)+' U',live:true  },
   { id:'it0',   k:'it0',   fmt:v=>v<0?'예약 없음':v+' 분', live:true },
   { id:'W',     k:'W',     fmt:v=>v+' kg',          live:false },
@@ -2507,6 +2707,20 @@ function wireFields(){
     const b = e.target.closest('.btn'); if (!b) return;
     P.scale = b.dataset.scale;
     syncRmax(); showRule(); SIM.dirty = true;
+  });
+  /* 처음 상태를 기억해 두었다가 그대로 복원한다 */
+  const DEFAULTS = JSON.parse(JSON.stringify(P));
+  $('bDefaults').addEventListener('click', () => {
+    Object.assign(P, JSON.parse(JSON.stringify(DEFAULTS)));
+    for (const f of FIELDS){
+      const inp = $('i-' + f.id);
+      inp.value = f.scale ? P[f.k] / f.scale : P[f.k];
+      syncField(f);
+    }
+    document.querySelectorAll('#scaleSeg .btn').forEach(b =>
+      b.classList.toggle('on', b.dataset.scale === P.scale));
+    syncRmax(); syncTau(); syncLight(); showRule();
+    resetSim(); rebuildAxis(); render(); SIM.dirty = true;
   });
   syncRmax(); syncTau(); syncLight();
 }
