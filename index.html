@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>광유전학 1형 당뇨병 치료 시뮬레이터</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<!-- 단백질 구조 뷰어 3Dmol.js 2.5.5 — CDN이 아니라 저장소에 함께 둔 사본 (lib/3Dmol-LICENSE.txt) -->
+<script src="lib/3Dmol-min.js" defer></script>
 <style>
 /* ══════════════════ 디자인 토큰 ══════════════════ */
 :root{
@@ -265,8 +267,14 @@ table.truth tr.hit td{background:var(--ok-soft);font-weight:600;color:var(--ok)}
 /* 단백질 구조 뷰어 — 외부 라이브러리 없이 캔버스에 직접 그린다 */
 .pdbv{margin-top:14px;border:1px solid var(--rule);border-radius:var(--r);
   background:var(--navy-900);overflow:hidden}
-.pdbv canvas{display:block;width:100%;height:300px;cursor:grab;touch-action:pan-y}
-.pdbv canvas:active{cursor:grabbing}
+.pdbv .stage3d{position:relative;width:100%;height:320px}
+.pdbv .stage3d canvas{display:block}
+.pdbv .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:0 24px;font-size:11.5px;line-height:1.7;color:#7f99b5}
+.pdbv .bar .btn{font-size:10.5px;padding:4px 9px;border-radius:5px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#cfe0f0}
+.pdbv .bar .btn:hover{background:rgba(255,255,255,.12)}
+.pdbv .bar .btn.on{background:var(--opto);border-color:var(--opto);color:#fff}
 .pdbv .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   padding:8px 11px;border-top:1px solid rgba(255,255,255,.08);background:#0d2039}
 .pdbv .bar .t{font-size:10.5px;font-weight:650;color:#9fb6d0;margin-right:auto}
@@ -801,9 +809,13 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
         약 470 nm 청색광입니다.
 
         <div class="pdbv">
-          <canvas id="pdbChR2" aria-label="채널로돕신-2 예측 구조 3차원 모형"></canvas>
+          <div class="stage3d" id="pdbChR2" role="img"
+               aria-label="채널로돕신-2 예측 구조 3차원 모형">
+            <div class="msg" id="pdbChR2msg">구조를 불러오는 중…</div>
+          </div>
           <div class="bar">
-            <span class="t">끌어서 돌려 보세요</span>
+            <span class="t">끌어서 돌리고, 휠로 확대·축소</span>
+            <button class="btn" id="pdbChR2cut" aria-pressed="false">접힌 부분만 보기</button>
             <span class="key2">
               <em><i style="background:#0053d6"></i>90 이상</em>
               <em><i style="background:#65cbf3"></i>70~90</em>
@@ -816,8 +828,9 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
           <b>채널로돕신-2</b> · <i>Volvox carteri</i>(녹조류) · AlphaFold 예측 구조 (B4Y105).
           막을 가로지르는 나선 다발이 가운데에 통로를 만듭니다. 색은 <b>예측 신뢰도(pLDDT)</b>이며,
           위 범례가 그 기준입니다.
-          <br>전체 747개 잔기 가운데 <b>접힌 부분(1~331번)만</b> 그렸습니다 — 나머지는 신뢰도가
-          30 안팎이라 구조라고 볼 수 없는 부분입니다.
+          <br>AlphaFold 가 내놓은 <b>파일 전체를 그대로</b> 보여 줍니다 — 바깥으로 길게 늘어진
+          주황색 고리가 <b>신뢰도 30 안팎</b>이라 구조라고 볼 수 없는 부분이고, 332번부터가 거기에
+          해당합니다. 위의 <b>접힌 부분만 보기</b>를 누르면 1~331번만 남겨 접힌 몸통을 볼 수 있습니다.
           <br><span class="warn">주의 ①</span> <b>레티날이 들어 있지 않습니다.</b> 실제로 빛을
           흡수하는 것은 통로 가운데 박힌 이 색소인데, AlphaFold 는 단백질 사슬만 예측합니다.
           <br><span class="warn">주의 ②</span> 신경과학에서 흔히 쓰는 ChR2 는
@@ -871,123 +884,54 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
     </div>
   </div>
 </section>
-<!-- ══════════════ 단백질 구조 뷰어 (외부 라이브러리 없음) ══════════════ -->
+<!-- ══════════════ 단백질 구조 뷰어 (3Dmol.js · PDB 원본을 그대로 읽는다) ══════════════ -->
 <script>
-/* CA 원자만 쓰는 가벼운 튜브 렌더러.
-   좌표는 0.1 Å 단위 정수로 묶어 두었다 (중심은 이미 원점). */
-const PDB_DATA = {
-  /* CA 원자 좌표(0.1 Å 단위 정수). 주성분으로 돌려 긴 축이 화면 세로가 되게 맞춰 두었다. */
-  chr2: { xyz: '276,-291,-154,255,-293,-122,223,-276,-134,197,-296,-114,185,-273,-87,149,-270,-99,132,-300,-82,101,-288,-64,72,-298,-88,53,-308,-56,57,-343,-42,62,-345,-4,66,-383,-1,39,-409,-3,33,-445,8,-1,-453,24,-13,-488,14,-37,-489,45,-66,-496,21,-75,-460,12,-49,-459,-17,-17,-438,-18,14,-444,-40,33,-413,-52,64,-408,-74,55,-402,-111,76,-370,-115,56,-345,-93,21,-332,-86,6,-344,-53,-21,-333,-29,-23,-341,9,-38,-306,16,-6,-289,3,14,-309,30,-6,-293,59,16,-275,84,23,-238,77,23,-230,115,43,-234,147,81,-230,149,74,-199,171,52,-183,144,79,-190,117,106,-173,139,83,-142,144,74,-141,107,111,-141,97,120,-115,124,92,-91,110,103,-98,74,139,-88,84,125,-56,101,104,-48,70,135,-54,48,157,-32,70,131,-4,72,125,-4,34,163,-2,28,166,28,52,135,45,38,147,39,2,182,54,10,163,84,25,141,87,-6,172,83,-29,187,113,-10,154,132,-12,150,125,-50,186,137,-55,174,168,-37,143,168,-61,119,168,-31,105,132,-34,75,120,-53,79,89,-75,49,72,-57,68,67,-24,100,55,-42,80,30,-64,61,15,-34,92,12,-13,111,-5,-42,82,-30,-47,81,-37,-9,119,-43,-8,117,-66,-38,87,-85,-24,104,-90,10,136,-104,-7,115,-128,-29,95,-138,3,127,-145,23,140,-170,-3,108,-182,-22,76,-174,-1,65,-210,-5,79,-219,-39,57,-217,-70,45,-191,-81,51,-172,-48,26,-196,-33,2,-212,-57,-7,-249,-50,-41,-254,-66,-57,-287,-77,-87,-280,-52,-60,-282,-25,-60,-245,-16,-27,-226,-11,-27,-190,-23,1,-166,-14,1,-150,-49,32,-129,-42,10,-109,-18,-18,-102,-44,8,-94,-71,24,-69,-47,-10,-53,-39,-17,-49,-76,16,-30,-79,14,-9,-47,-23,-2,-38,-31,18,-70,1,39,-66,-8,46,-29,-42,58,-42,-26,80,-69,-6,96,-40,-38,99,-19,-55,116,-49,-27,142,-49,-16,145,-12,-4,181,-19,17,172,-49,5,204,-66,-22,191,-90,-10,178,-124,-45,166,-133,-62,135,-120,-100,137,-116,-128,112,-124,-127,103,-86,-91,91,-89,-100,68,-118,-130,54,-96,-105,48,-67,-81,29,-89,-107,8,-106,-125,0,-73,-92,-10,-56,-80,-32,-85,-115,-49,-85,-112,-54,-47,-78,-72,-51,-89,-92,-82,-120,-105,-64,-101,-111,-32,-74,-132,-51,-103,-150,-70,-119,-158,-36,-86,-172,-22,-83,-194,-53,-120,-205,-49,-138,-230,-26,-172,-234,-9,-199,-208,-17,-180,-194,-48,-153,-181,-24,-180,-163,-3,-195,-147,-35,-161,-134,-47,-151,-123,-11,-184,-102,-9,-178,-87,-44,-143,-78,-31,-159,-61,0,-184,-42,-22,-155,-28,-43,-134,-21,-12,-163,-2,5,-165,20,-27,-126,25,-24,-130,34,13,-159,58,6,-140,77,-21,-107,76,-1,-126,92,29,-139,120,6,-103,126,-6,-90,128,31,-118,153,40,-110,174,9,-73,172,16,-78,182,53,-96,214,42,-70,220,13,-38,219,35,-26,247,58,-39,249,94,-16,233,120,8,205,114,-3,196,78,-39,189,90,-25,167,119,-4,147,93,-34,143,69,-54,130,100,-26,106,110,-23,94,73,-61,88,73,-59,67,105,-29,47,92,-48,41,59,-82,30,73,-68,9,102,-41,-9,81,-64,-13,50,-94,-23,71,-73,-52,85,-67,-69,51,-103,-83,48,-101,-93,86,-68,-111,80,-83,-128,49,-112,-141,70,-89,-152,99,-63,-166,75,-59,-200,57,-79,-183,28,-109,-178,51,-117,-197,84,-81,-208,91,-79,-193,126,-44,-180,117,-17,-204,103,1,-194,71,29,-179,93,3,-161,115,-12,-146,84,24,-136,72,30,-118,106,-3,-99,104,3,-88,68,39,-77,73,28,-54,102,-1,-38,82,22,-36,51,47,-16,71,19,7,83,1,11,49,33,16,28,64,26,48,48,47,76,20,61,54,44,70,25,69,87,49,40,108,63,29,117,27,65,127,18,67,149,50,33,164,43,45,174,7,77,189,22,57,211,47,33,223,20,62,233,-2,79,251,28,45,269,34,42,280,-3,78,293,-2,74,313,31,38,326,26,30,322,-12,3,302,-29,-26,321,-12,-60,302,-14,-94,307,1,-124,290,-16,-145,272,10,-177,253,4,-177,220,24,-205,194,23,-191,159,18,-215,130,17,-244,152,8,-226,170,-22,-213,206,-19,-176,207,-28,-156,239,-33,-121,234,-17,-92,258,-21,-77,261,14,-40,272,17,-37,304,39,-7,321,56,-21,357,52,-38,377,24,-74,384,33,-101,403,11,-116,368,2,-83,352,-7,-70,345,-43,-32,347,-48,-22,321,-74,10,327,-95,39,306,-82,54,308,-117,40,273,-125,62,260,-97,93,281,-107,104,254,-132,102,226,-105,137,218,-93,121,208,-59,110,244,-52,144,259,-63,164,236,-41,140,242,-11,140,280,-17,178,281,-17,180,261,16,154,285,32,175,315,21,206,298,35,187,295,69,180,333,68,143,329,59,128,356,35,112,336,7,81,355,-5', plddt: '38,37,37,48,50,52,58,66,78,87,88,92,94,96,97,96,97,96,96,94,95,96,95,95,88,87,89,89,94,95,95,96,96,96,96,96,97,97,98,98,98,98,98,97,98,98,97,98,98,98,97,98,97,97,98,98,98,98,98,98,98,97,98,98,95,93,94,91,88,85,84,83,79,87,91,96,96,96,97,98,98,98,98,98,98,98,98,98,96,98,98,95,92,96,97,96,96,96,94,96,96,98,98,97,97,98,97,97,98,98,98,98,98,98,98,99,98,99,99,99,98,99,99,99,99,98,98,97,98,98,97,97,96,94,91,87,85,78,72,88,89,92,92,94,97,96,97,98,98,98,99,99,99,99,99,99,99,99,99,99,99,99,99,99,98,97,98,98,98,98,99,99,99,99,99,99,99,99,99,98,98,98,99,99,98,98,98,98,97,97,98,97,96,97,98,98,97,98,97,97,97,97,98,98,98,98,98,98,99,99,99,99,98,99,99,99,98,99,98,99,99,99,99,99,99,99,98,98,98,98,98,98,97,98,98,98,98,98,98,98,98,99,98,99,99,98,98,98,98,98,98,98,98,98,99,98,98,98,98,97,97,98,96,95,97,96,94,95,96,95,93,93,94,93,94,95,96,97,97,95,96,96,95,93,91,90,92,94,93,94,95,95,96,96,96,95,93,91,91,91,93,93,92,90,90,85,85,80,80,81,76,79,83,84,82,86,86,87,88,90,90,89,90,91,92,94,92,91,87,86,75' }
-};
+/* AlphaFold 의 pLDDT 색 기준 — PDB 의 B-factor 칸에 들어 있는 값 */
 function plddtColor(v){
-  return v >= 90 ? [0x1c,0x5f,0xd8]
-       : v >= 70 ? [0x65,0xcb,0xf3]
-       : v >= 50 ? [0xff,0xdb,0x13]
-                 : [0xff,0x7d,0x45];
+  return v >= 90 ? 0x0053d6 : v >= 70 ? 0x65cbf3 : v >= 50 ? 0xffdb13 : 0xff7d45;
 }
-/* 깊이순으로 정렬한 구를 겹쳐 그려 관처럼 보이게 한다 — 가림 처리가 저절로 된다 */
-function mountPDB(canvasId, key){
-  const cv = document.getElementById(canvasId); if (!cv) return;
-  const ctx = cv.getContext('2d');
-  const raw = PDB_DATA[key];
-  const a = raw.xyz.split(',').map(Number);
-  const conf = raw.plddt.split(',').map(Number);
-  const n = conf.length;
+function mountPDB(id, url, opt){
+  const host = document.getElementById(id);
+  const msg  = document.getElementById(id + 'msg');
+  if (!host) return;
+  const fail = (t) => { if (msg){ msg.textContent = t; msg.style.display = 'flex'; } };
+  if (typeof $3Dmol === 'undefined'){ fail('구조 뷰어를 불러오지 못했습니다.'); return; }
 
-  const K = 7, P = [];
-  const at = (i) => { const j = Math.max(0, Math.min(n - 1, i)) * 3;
-                      return [a[j] / 10, a[j + 1] / 10, a[j + 2] / 10]; };
-  for (let i = 0; i < n - 1; i++){
-    const p0 = at(i - 1), p1 = at(i), p2 = at(i + 1), p3 = at(i + 2);
-    for (let t = 0; t < K; t++){
-      const u = t / K, u2 = u * u, u3 = u2 * u, q = [0, 0, 0];
-      for (let d = 0; d < 3; d++)
-        q[d] = 0.5 * ((2 * p1[d]) + (-p0[d] + p2[d]) * u
-             + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * u2
-             + (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * u3);
-      q.push(conf[i] + (conf[i + 1] - conf[i]) * u);
-      P.push(q);
+  fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(txt => {
+    if (msg) msg.style.display = 'none';
+    const v = $3Dmol.createViewer(host, { backgroundColor: '#0a1a30' });
+    const style = (sel) => ({ cartoon: { colorfunc: (a) => plddtColor(a.b), thickness: 0.45 } });
+    v.addModel(txt, 'pdb');
+    v.setStyle({}, style());
+    v.zoomTo();
+    v.render();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.spin('y', 0.4);
+
+    /* 신뢰도가 낮아 구조라고 볼 수 없는 부분을 접었다 폈다 */
+    const cut = opt && opt.cut ? document.getElementById(id + 'cut') : null;
+    if (cut){
+      let on = false;
+      cut.addEventListener('click', () => {
+        on = !on;
+        cut.classList.toggle('on', on);
+        cut.setAttribute('aria-pressed', String(on));
+        cut.textContent = on ? '전체 보기' : '접힌 부분만 보기';
+        v.setStyle({}, on ? { cartoon: { hidden: true } } : style());
+        if (on) v.setStyle({ resi: opt.cut }, style());
+        v.zoomTo(on ? { resi: opt.cut } : {});
+        if (on) v.zoom(1.25);
+        v.render();
+      });
     }
-  }
-  P.push(at(n - 1).concat([conf[n - 1]]));
-
-  let RY = 0, RXZ = 0, RS = 0;
-  for (const q of P){
-    RY = Math.max(RY, Math.abs(q[1]));
-    RXZ = Math.max(RXZ, Math.hypot(q[0], q[2]));
-    RS = Math.max(RS, Math.hypot(q[0], q[1], q[2]));
-  }
-
-  let yaw = 0, pitch = 0, spin = true, drag = null;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) spin = false;
-
-  function size(){
-    const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
-    cv.width = Math.max(1, Math.round(r.width * d));
-    cv.height = Math.max(1, Math.round(r.height * d));
-  }
-  size();
-  new ResizeObserver(() => { size(); draw(); }).observe(cv);
-
-  function draw(){
-    const w = cv.width, h = cv.height;
-    ctx.clearRect(0, 0, w, h);
-    const sc = Math.min(h * 0.47 / RY, w * 0.47 / RXZ);
-    const cy = Math.cos(yaw), sy = Math.sin(yaw);
-    const cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const pr = [];
-    for (const q of P){
-      const x1 = q[0] * cy + q[2] * sy, z1 = -q[0] * sy + q[2] * cy;
-      const y2 = q[1] * cp - z1 * sp,   z2 = q[1] * sp + z1 * cp;
-      pr.push([w / 2 + x1 * sc, h / 2 - y2 * sc, z2, q[3]]);
-    }
-    const idx = pr.map((_, i) => i).sort((A, B) => pr[A][2] - pr[B][2]);
-    const r0 = Math.max(2.4, sc * 1.22);
-    for (const i of idx){
-      const p = pr[i];
-      const f = Math.max(0, Math.min(1, (p[2] + RS) / (2 * RS)));  /* 0 뒤 → 1 앞 */
-      const c = plddtColor(p[3]);
-      const k = 0.46 + 0.66 * f;
-      const r = r0 * (0.86 + 0.26 * f);
-      ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 6.2832);
-      ctx.fillStyle = 'rgb(' + Math.min(255, Math.round(c[0] * k)) + ','
-                    + Math.min(255, Math.round(c[1] * k)) + ','
-                    + Math.min(255, Math.round(c[2] * k)) + ')';
-      ctx.fill();
-      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(5,16,30,' + (0.20 + 0.30 * f) + ')';
-      ctx.stroke();
-    }
-  }
-
-  const pos = (e) => { const t = e.touches ? e.touches[0] : e; return [t.clientX, t.clientY]; };
-  const down = (e) => { drag = pos(e); spin = false; };
-  const move = (e) => {
-    if (!drag) return;
-    const [x, y] = pos(e);
-    yaw += (x - drag[0]) * 0.011;
-    pitch = Math.max(-1.3, Math.min(1.3, pitch + (y - drag[1]) * 0.011));
-    drag = [x, y];
-    if (e.cancelable && e.touches) e.preventDefault();
-    draw();
-  };
-  const up = () => { drag = null; };
-  cv.addEventListener('mousedown', down);
-  cv.addEventListener('touchstart', down, { passive: true });
-  addEventListener('mousemove', move);
-  cv.addEventListener('touchmove', move, { passive: false });
-  addEventListener('mouseup', up);
-  addEventListener('touchend', up);
-
-  let last = 0, seen = false;
-  new IntersectionObserver((es) => { seen = es[0].isIntersecting; },
-                           { threshold: 0.05 }).observe(cv);
-  function loop(t){
-    if (spin && seen && t - last > 40){ yaw += 0.010; last = t; draw(); }
-    requestAnimationFrame(loop);
-  }
-  draw(); requestAnimationFrame(loop);
+    /* 컨테이너 크기가 바뀌면 다시 맞춘다 */
+    new ResizeObserver(() => { v.resize(); }).observe(host);
+  }).catch(() => fail(
+    '구조 파일을 불러오지 못했습니다. 파일을 내려받아 브라우저에서 바로 연 경우,'
+    + ' 브라우저 보안 정책 때문에 같은 폴더의 파일도 읽지 못합니다 — 웹에 올린 주소에서 보세요.'));
 }
-mountPDB('pdbChR2', 'chr2');
+addEventListener('DOMContentLoaded', () => {
+  mountPDB('pdbChR2', 'structures/channelrhodopsin2_AF-B4Y105.pdb', { cut: '1-331' });
+});
 </script>
 
 <!-- ══════════════ SECTION 3. VIRTUAL LAB ══════════════ -->
