@@ -120,6 +120,9 @@ p:last-child{margin-bottom:0}
   border-left:2px solid var(--warn-bar);border-radius:0 var(--r-sm) var(--r-sm) 0;
   font-size:11.5px;line-height:1.8;color:var(--warn-ink)}
 .note b{color:#5f470b;font-weight:650}
+.implant{margin-top:9px;padding:9px 11px;border-radius:7px;background:var(--paper-2);
+  border:1px solid var(--rule);font-size:11px;line-height:1.6;color:var(--navy-400)}
+.implant b{color:var(--navy-700);font-weight:700}
 .derived{display:inline-flex;align-items:center;font-size:10px;font-weight:650;
   padding:1px 6px;border-radius:5px;background:var(--opto-soft);color:var(--opto);
   border:1px solid var(--opto-line);letter-spacing:.01em;vertical-align:1px}
@@ -797,6 +800,7 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
             <button class="btn btn-ghost" id="bMatch" style="flex:1">주사량에 맞추기</button>
             <button class="btn btn-ghost" id="bMouse" style="flex:1">생쥐 데이터 환산</button>
           </div>
+          <div class="implant" id="implant"></div>
         </div>
         <div class="field">
           <div class="top"><span class="nm">발현·합성 지연 τ</span><span class="vv" id="v-tau">45 분</span></div>
@@ -1631,6 +1635,9 @@ const G_HYPO   = 3.3;     // mmol/L  저혈당 기준
 const F01C_KNEE = 4.5;    // mmol/L  F01c 보정 기준
 
 const MW_GLU = 180;       // g/mol   포도당 분자량 — g 입력을 mmol로 바꿀 때만 사용
+/* GBOI 생쥐 1마리 이식량을 사람 70 kg 으로 옮긴 분비 속도 — 환산 방식에 따라 두 값 */
+const R_MOUSE_BSA = 1.74;   // mU/min  체표면적 보정 (FDA 표준)
+const R_MOUSE_WT  = 21.4;   // mU/min  단순 체중 비례
 const TAU_LO = 30;        // min     τ 불확실 범위 하한 — 문헌이 좁혀 주는 한계
 const TAU_HI = 90;        // min     τ 불확실 범위 상한
 const DT = 1;             // min     시간 간격
@@ -2188,6 +2195,18 @@ function showRule(){
     : ' 지금 설정(' + P.dose.toFixed(1) + ' U ÷ ' + P.ldur + '분)의 규칙값은 <b>'
       + r.toFixed(1) + ' mU/min</b>입니다.';
   $('bMatch').disabled = (r == null);
+  showImplant();
+}
+/* 지금의 R_max 가 GBOI 생쥐 이식량의 몇 배에 해당하는가 */
+function showImplant(){
+  const a = P.Rmax / R_MOUSE_BSA, b = P.Rmax / R_MOUSE_WT;
+  const f = (v) => v < 0.1 ? v.toFixed(2) : v < 10 ? v.toFixed(1) : v.toFixed(0);
+  $('implant').innerHTML =
+    '지금 값은 GBOI 생쥐에 이식한 양의 <b>약 ' + f(a) + '배</b>에 해당합니다'
+    + ' <span style="color:var(--navy-300)">(체표면적 보정 기준 1배 = ' + R_MOUSE_BSA + ' mU/min)</span>.'
+    + '<br>단순 체중 비례로 보면 <b>약 ' + f(b) + '배</b>'
+    + ' <span style="color:var(--navy-300)">(1배 = ' + R_MOUSE_WT + ' mU/min)</span>.'
+    + ' 배수 자체가 환산 방식에 따라 12배 달라집니다.';
 }
 /* 체중이 바뀌면 기저 주입률을 다시 역산한다 */
 function syncBasal(){
@@ -2206,6 +2225,7 @@ function wireFields(){
       syncField(f);
       if (f.id === 'W') syncBasal();
       if (f.id === 'dose' || f.id === 'ldur') showRule();
+      if (f.id === 'rmax') showImplant();
       if (!f.live){ resetSim(); rebuildAxis(); }
       SIM.dirty = true;
     });
