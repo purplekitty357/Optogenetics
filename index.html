@@ -769,15 +769,28 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
           <div class="hint">0으로 두면 자동 조사를 끄고 수동으로만 조작합니다.</div>
         </div>
         <div class="field">
-          <div class="top"><span class="nm">광 세기</span><span class="vv" id="v-lint">100 %</span></div>
-          <input type="range" id="i-lint" min="0" max="100" step="5" value="100">
-          <div class="hint">최대 분비 속도에 <b>비례해서</b> 곱해지는 비율입니다.
+          <div class="top"><span class="nm">광원 출력 <span class="derived">조절</span></span>
+            <span class="vv" id="v-lsrc">100 %</span></div>
+          <input type="range" id="i-lsrc" min="0" max="100" step="5" value="100">
+          <div class="hint"><b>GBOI가 쓴 조사 조건(1 µmol m⁻²s⁻¹)을 100 %</b>로 둔 상대값입니다.
+            용량–반응 곡선이 없어 절대 단위(mW/cm²)로는 둘 수 없습니다.</div>
+        </div>
+        <div class="field">
+          <div class="top"><span class="nm">이식 깊이 <span class="derived">조절</span></span>
+            <span class="vv" id="v-depth">+0.0 mm</span></div>
+          <input type="range" id="i-depth" min="0" max="3" step="0.1" value="0">
+          <div class="hint">GBOI 생쥐 조건보다 <b>얼마나 더 깊은 곳</b>에 이식했는지입니다.
+            청색광은 조직에서 1 mm마다 투과광이 약 90 % 줄어들므로(Fekete 2017),
+            세포에 닿는 빛은 <b>10<sup>−깊이</sup></b> 배가 됩니다. 사람 피부는 생쥐보다 두꺼우므로
+            0으로 두는 것은 <b>생쥐와 같은 조건</b>을 가정하는 것입니다.</div>
+        </div>
+        <div class="implant" id="lightBox"></div>
+        <div class="field">
+          <div class="hint">도달 광량은 최대 분비 속도에 <b>비례해서</b> 곱해집니다.
             <span class="assume">가정값</span>
-            실제 광 세기–분비 관계가 비례한다는 근거는 없습니다. Maharwal 2026은 MIN6 세포에서
-            50 mW/cm²보다 <b>100·200 mW/cm²에서 분비가 더 낮았다</b>고 보고합니다 — 즉 단조 증가가
-            아닙니다. GBOI는 한 가지 세기(1 µmol m⁻²s⁻¹)만 썼고 조사 파장도 명시하지 않아
-            용량–반응 곡선을 그릴 수 없습니다. 그래서 단위가 붙는 mW/cm² 대신 <b>무차원 비율</b>로 두고,
-            비례 관계는 단순화 가정으로 둡니다.</div>
+            광 세기–분비 관계가 비례한다는 근거는 없습니다. Maharwal 2026은 MIN6 세포에서
+            50 mW/cm²보다 <b>100·200 mW/cm²에서 분비가 더 낮았다</b>고 보고합니다 — 단조 증가조차
+            아닙니다. GBOI는 한 가지 세기만 썼고 조사 파장도 명시하지 않았습니다.</div>
         </div>
 
         <div class="rail-h">AND 게이트</div>
@@ -817,13 +830,16 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
           <div class="hint" id="rmaxRule"></div>
         </div>
         <div class="field">
-          <div class="top"><span class="nm">발현·합성 지연 τ</span><span class="vv" id="v-tau">45 분</span></div>
-          <input type="range" id="i-tau" min="5" max="180" step="5" value="45">
-          <div class="hint">전사 유도형이라 즉시 분비되지 않습니다. <b>전사 유도형에서 혈중 인슐린이
-            최고에 이르는 시간을 보고한 연구는 없습니다</b> — 논문에 적힌 수치는 모두 조사 시간이거나
-            측정 시점입니다. 그래서 이 값은 대체 불가능한 <b>단순화 가정</b>이며, 광유전학 곡선의
-            모양을 사실상 이 값이 정합니다.</div>
+          <div class="top"><span class="nm">발현 완료 시간 <span class="derived">조절</span></span>
+            <span class="vv" id="v-t95">120 분</span></div>
+          <input type="range" id="i-t95" min="15" max="540" step="15" value="120">
+          <div class="hint">빛을 켠 뒤 유전자 발현이 <b>사실상 끝나는(95 %) 데 걸리는 시간</b>입니다.
+            세포 배양에서 보고된 값: <b>LuminON mRNA·단백질 2시간 이내</b>, <b>SOS 2시간에 전사 20배</b>,
+            <b>Ye 2011 3시간에 최대 발현</b>. GBOI의 설계 세포는 HEK293T, 즉 사람 세포주이므로
+            종을 건너뛰지 않고 참고할 수 있습니다. 지연 상수 τ 는 이 값에서 계산됩니다.</div>
         </div>
+
+        <div class="implant" id="tauBox"></div>
 
         <div class="rail-h">주사 조작</div>
         <div class="field">
@@ -1021,8 +1037,10 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
         </div>
         <div class="note" style="margin-top:14px">
           이 비교는 <b>설정된 모델 가정 아래에서의 수학적 시뮬레이션 결과</b>입니다.
-          광유전학 분비 속도는 논문에서 가져온 값이 아니라 사용자가 정하는 가정값이므로,
-          두 방식의 우열을 보여주는 것이 아니라 <b>인슐린이 들어오는 경로와 시점이 다를 때
+          광유전학 쪽 세 값(최대 분비 속도·지연 상수 τ·도달 광량)은 모두 사용자가 정한
+          이식량·발현 완료 시간·광원 출력과 깊이에서 <b>계산되어 나오는 값</b>이고, 그 계산의
+          출발점이 되는 생쥐 측정값과 사람 세포 배양값 사이에는 종·조건의 간격이 남아 있습니다.
+          그러므로 이 표는 두 방식의 우열을 보여주는 것이 아니라 <b>인슐린이 들어오는 경로와 시점이 다를 때
           혈당 곡선이 어떻게 달라지는지</b>를 보여줍니다.
         </div>
       </div>
@@ -1179,7 +1197,11 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
         써야 <b>유입 시점과 경로의 차이</b>만 남기 때문에 이렇게 맞췄습니다. 공정한 비교를 위한
         설정이지 광유전학이 그만큼 분비한다는 뜻이 아닙니다. 이식량을 1배로 되돌리면 광유전학은
         목표 혈당에 닿지 못하고 무처치 대조군과 거의 구분되지 않습니다.</li>
-      <li><b>발현·합성 지연 τ (기본 45분)</b> — <b>직접 측정한 값은 존재하지 않습니다.</b> 전사 유도형
+      <li><b>발현·합성 지연 τ — 이제 입력이 아니라 계산값입니다</b> — 슬라이더로 정하는 것은
+        <b>발현 완료 시간</b>(빛을 켠 뒤 발현이 95 %에 이르는 시간, 기본 120분)이고, τ 는 1차 지연이
+        3τ 에서 95 %에 이른다는 성질을 써서 <b>τ = 발현 완료 시간 ÷ 3</b>으로 계산됩니다
+        (기본 120 ÷ 3 = <b>40분</b>). 아래가 그 발현 완료 시간을 어디서 가져왔는지입니다.
+        <b>τ 자체를 직접 측정한 값은 존재하지 않습니다.</b> 전사 유도형
         시스템에서 혈중 인슐린이 최고에 이르는 시간을 보고한 연구가 없고, 논문에 적힌 수치는
         모두 <b>조사 시간</b>(GBOI 생쥐 15분, IPGTT 120분, REDLIP 30분)이거나 <b>측정 시점</b>(GBOI·REDMAP 24시간)
         입니다. LightOn/GAVPO의 반감기 약 2시간은 <b>전사인자의 반감기</b>이지 인슐린 분비의 반감기가 아닙니다.
@@ -1188,15 +1210,17 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
         세포 배양에서 잰 발현 시간대를 그대로 참고할 수 있습니다(종을 건너뛰지 않습니다).
         LuminON은 mRNA와 단백질이 모두 <b>2시간 이내</b>, SOS는 세포에서 <b>2시간에 전사 20배 이상</b>,
         Ye 2011은 <b>3시간 조사로 최대 발현</b>에 이릅니다. 1차 지연에서 2시간을 "거의 완료"(2τ~3τ)로 보면
-        τ ≈ 40~60분, 3시간까지 넓게 잡으면 90분이 상한이 됩니다. 기본값 45분은 이 범위 안에 있고,
-        그래프의 <b>연한 띠가 τ 30~90분 범위</b>를 그린 것입니다.
+        τ ≈ 40~60분, 3시간까지 넓게 잡으면 90분이 상한이 됩니다. 기본 발현 완료 시간 120분(= 2시간)은
+        이 세 보고 중 가장 빠른 쪽을 그대로 쓴 것이고, 여기서 나오는 τ 40분은 위 범위의 하단입니다.
+        그래프의 <b>연한 띠는 τ 30~90분 범위</b>로, 슬라이더를 어디에 두든 함께 그려집니다.
         <br>GBOI 자료로 τ를 더 좁히려면 <b>혈액을 언제 뽑았는지</b>가 필요합니다. 혈청 인슐린은
         "15분 조사 후"라고만 적혀 있고 채혈 시점이 원문에 없어서(미확인 항목 N-5), 조사 직후라면 τ가
         10분대여야 하고 24시간 뒤라면 τ를 전혀 제약하지 못합니다. 필요한 것이 무엇인지는 분명하지만
         그 한 줄이 논문에 없습니다.
         <br>이 범위는 <b>같은 종류 시스템의 세포 수준 발현 시간대</b>이지 GBOI를 측정한 값이 아니며,
         만들어진 인슐린이 분비되어 혈중에 나타나기까지의 시간은 여기에 포함되어 있지 않습니다.
-        그래서 τ는 여전히 <b>가정값</b>입니다.</li>
+        즉 τ 는 임의로 고른 숫자는 아니지만, <b>GBOI를 직접 잰 값도 아닙니다.</b> 그래서 숫자를 하나로
+        고정하는 대신 슬라이더로 열어 두고, 아래 민감도 표에 결론이 τ에 얼마나 기대는지를 적어 두었습니다.</li>
       <li><b>가역성 — 빛 OFF 시 분비 중단</b> — 근거는 FAID의 "조사 중단 후 24시간 내 분비 없음"과
         GLOW의 완전 가역성입니다. 다만 <b>시뮬레이터에서 τ에 따라 서서히 꺼지도록 단순화한 것은 가정</b>입니다.
         이미 혈액에 들어간 인슐린은 k_e로 따로 소거됩니다.</li>
@@ -1271,15 +1295,17 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
         동료심사 전 프리프린트 1건(arXiv:2512.05827)뿐이므로, 이는 <b>원래 모델 식이 아니라
         구현상 추가한 조건</b>입니다. x3 = S_IE·I = 1 이 되는 지점, 즉 혈중 인슐린
         <b>19.2 mU/L</b>를 넘으면 작동합니다.</li>
-      <li><b>빛이 피부를 얼마나 통과하는지는 계산하지 않습니다</b> — 이 모델에서 "광 세기"는
-        세포가 실제로 받는 빛의 비율이고, 피부 바깥에서 쬐는 빛이 거기까지 얼마나 도달하는지는
-        다루지 않습니다. 그런데 이것이 청색광 시스템의 가장 큰 물리적 제약입니다. 청색광(약 470 nm)은
+      <li><b>깊이에 따른 감쇠는 계산하지만, 그 계산의 바탕은 단순화되어 있습니다</b> — 세포에 닿는
+        빛(<b>도달 광량</b>)은 사용자가 정한 <b>광원 출력</b>과 <b>이식 깊이</b>에서
+        <b>도달 광량 = 광원 출력 × 10<sup>−깊이(mm)</sup></b>로 계산됩니다. 청색광(약 470 nm)은
         피부·조직을 <b>0.5~1 mm</b>밖에 통과하지 못하고 1 mm 깊이에서 투과광이 <b>약 90 % 감소</b>합니다
         (Fekete et al., <i>Sci Rep</i> 2017). 적색광은 2.8~4 mm까지 들어가므로, 적색광 시스템(FAID·REDMAP·REDLIP)이
         따로 개발된 이유가 여기에 있습니다. GBOI는 털을 민 생쥐 등쪽 피하에 이식하고 케이지 위
         LED로 조사했으며 "피부 투과 34배"를 보고하지만, 사람 피부 두께에서 같은 조건이 성립한다는
-        뜻은 아닙니다. <b>따라서 이 시뮬레이터의 "광 세기 100 %"는 피부 바깥 광원의 출력이 아니라
-        세포에 도달한 빛을 가리킵니다.</b></li>
+        뜻은 아닙니다. <b>그래서 깊이 0은 "사람 피부 아래"가 아니라 "GBOI 생쥐와 같은 조건"을
+        뜻합니다.</b> 또한 10<sup>−깊이</sup>는 1 mm마다 90 % 감소라는 한 가지 수치를 깊이 전체에
+        늘려 쓴 것이고, 조직 종류·파장·산란을 구분하지 않습니다. 사람에게서 실제 깊이를 재서
+        넣은 값이 아니라, <b>깊어질수록 빛이 어떤 규모로 줄어드는지를 보여주기 위한 환산</b>입니다.</li>
       <li><b>임상 도구가 아닙니다</b> — 실제 환자의 혈당 변화를 예측하거나 치료 효과를 검증하는
         도구가 아니라, 원리를 이해하기 위한 교육용 모델입니다.</li>
     </ul>
@@ -1475,8 +1501,9 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
         성립하지 않습니다. C-peptide 분포 용적(11.4 mL)은 인슐린 값이 아니므로 섞어 쓰지 않았습니다.</span></div>
       <div class="ref"><span class="ti">청색광의 조직 투과 한계</span>
         <span class="me">Fekete et al. <i>Sci Rep</i> 2017 (srep43997)</span>
-        <span class="use">청색광(≈470 nm) 조직 투과 0.5~1 mm · 1 mm 깊이에서 약 90 % 감소 · 적색광 2.8~4 mm — <b>계산 미사용</b></span>
-        <span class="me">이 시뮬레이터의 "광 세기"는 <b>세포에 도달한 빛</b>의 비율이며, 피부 바깥 광원의 출력이 아닙니다.
+        <span class="use">청색광(≈470 nm) 조직 투과 0.5~1 mm · 1 mm 깊이에서 약 90 % 감소 · 적색광 2.8~4 mm — <b>깊이 감쇠 10<sup>−깊이(mm)</sup> 에 사용</b></span>
+        <span class="me">"이식 깊이" 슬라이더가 이 값을 씁니다. 1 mm마다 90 % 감소를 깊이 전체로 늘려 쓴 단순화이며,
+        깊이 0은 사람 피부 아래가 아니라 <b>GBOI 생쥐와 같은 조사 조건</b>을 뜻합니다.
         적색광 시스템(FAID·REDMAP·REDLIP)이 따로 개발된 이유가 이 제약입니다.</span></div>
       <div class="ref"><span class="ti">캡슐 내부 확산 지연 — 시험관 관류</span>
         <span class="me"><i>Front Bioeng Biotechnol</i> 10:886483 (2022) · <i>Diabetes</i> 67(12):2640 (2018)</span>
@@ -1613,7 +1640,8 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
   <footer>
     광유전학을 활용한 1형 당뇨병 치료 시뮬레이터 · 교육용 모델<br>
     혈당 동역학은 Hovorka et al. (2004), 기준 광유전학 시스템은 Li et al. (2023)을 따릅니다.
-    광유전학 분비 속도와 발현 지연은 논문 수치가 아닌 <b>시뮬레이션을 위한 가정값</b>입니다.
+    광유전학 쪽 값(최대 분비 속도·지연 상수 τ·도달 광량)은 사용자가 정한 이식량·발현 완료 시간·
+    광원 출력과 깊이에서 <b>자료의 측정값을 거쳐 계산</b>되며, 종·조건의 간격은 그대로 남아 있습니다.
   </footer>
 </section>
 
@@ -1656,6 +1684,8 @@ const MW_GLU = 180;       // g/mol   포도당 분자량 — g 입력을 mmol로
 /* GBOI 생쥐 1마리 이식량을 사람 70 kg 으로 옮긴 분비 속도 — 환산 방식에 따라 두 값 */
 const R_MOUSE_BSA = 1.74;   // mU/min  체표면적 보정 (FDA 표준)
 const R_MOUSE_WT  = 21.4;   // mU/min  단순 체중 비례
+const T95_K = 3;          // 1차 지연은 3τ 에서 95 % 에 이른다 → τ = 발현완료시간 / 3
+const ATT_MM = 1.0;       // mm   청색광 1 mm 당 투과광 약 90 % 감소 (Fekete 2017)
 const TAU_LO = 30;        // min     τ 불확실 범위 하한 — 문헌이 좁혀 주는 한계
 const TAU_HI = 90;        // min     τ 불확실 범위 상한
 const DT = 1;             // min     시간 간격
@@ -1777,7 +1807,8 @@ function glucoseOf(s, P) { return s.Q1 / (VG_PER_KG * P.W); }
    ══════════════════════════════════════════════════════════════════ */
 const P = {
   W: 70, G0: 10, ub: 6.4, DG: 60, mealT: 30, T: 360,
-  gth: 10, implant: 12, scale: 'bsa', Rmax: 20.88, tau: 45, lint: 1,
+  gth: 10, implant: 12, scale: 'bsa', Rmax: 20.88,
+  t95: 120, tau: 40, lsrc: 100, depth: 0, lint: 1,
   lt0: 30, ldur: 120, dose: 2.5, it0: 30, speed: 20
 };
 
@@ -2178,10 +2209,11 @@ const FIELDS = [
   { id:'speed', k:'speed', fmt:v=>v+'×',            live:true  },
   { id:'lt0',   k:'lt0',   fmt:v=>v+' 분',          live:true  },
   { id:'ldur',  k:'ldur',  fmt:v=>v===0?'사용 안 함':v+' 분', live:true },
-  { id:'lint',  k:'lint',  fmt:v=>v+' %',           live:true, scale:0.01 },
+  { id:'lsrc',  k:'lsrc',  fmt:v=>v+' %',           live:true  },
+  { id:'depth', k:'depth', fmt:v=>'+'+v.toFixed(1)+' mm', live:true },
   { id:'gth',   k:'gth',   fmt:v=>v.toFixed(1)+' mM', live:true },
   { id:'implant', k:'implant', fmt:v=>v.toFixed(1)+' 배',  live:true  },
-  { id:'tau',   k:'tau',   fmt:v=>v+' 분',          live:true  },
+  { id:'t95',   k:'t95',   fmt:v=>v+' 분',          live:true  },
   { id:'dose',  k:'dose',  fmt:v=>v.toFixed(1)+' U',live:true  },
   { id:'it0',   k:'it0',   fmt:v=>v<0?'예약 없음':v+' 분', live:true },
   { id:'W',     k:'W',     fmt:v=>v+' kg',          live:false },
@@ -2215,6 +2247,28 @@ function showRule(){
       + (r / baseRate()).toFixed(1) + '배</b>에 해당합니다. 두 방식이 같은 총량을 쓰게 맞추는 설정입니다.';
   $('bMatch').disabled = (r == null);
 }
+/* τ 는 입력이 아니다. 발현 완료 시간(95 % 도달)에서 계산한다. */
+function syncTau(){
+  P.tau = P.t95 / T95_K;
+  $('tauBox').innerHTML =
+    '<span class="big">τ = ' + P.tau.toFixed(1) + ' 분</span>'
+    + '발현 완료 <b>' + P.t95 + '분</b> ÷ ' + T95_K
+    + ' <span style="color:var(--navy-300)">(1차 지연은 3τ 에서 95 %에 이릅니다)</span>'
+    + '<br><span style="color:var(--navy-400)">문헌이 보고한 발현 완료 시간은 2~3시간'
+    + '(τ 40~60분)이고, 그래프의 띠는 더 넓게 잡은 τ ' + TAU_LO + '~' + TAU_HI + '분입니다.</span>';
+}
+/* 세포에 닿는 빛 — 광원 출력 × 깊이에 따른 감쇠. 둘 다 사용자가 정한다. */
+function syncLight(){
+  const att = Math.pow(10, -P.depth / ATT_MM);
+  P.lint = (P.lsrc / 100) * att;
+  $('lightBox').innerHTML =
+    '<span class="big">도달 광량 = ' + (P.lint * 100).toFixed(1) + ' %</span>'
+    + '광원 출력 <b>' + P.lsrc + '%</b> × 깊이 감쇠 <b>' + (att * 100).toFixed(1) + '%</b>'
+    + ' <span style="color:var(--navy-300)">(10^−' + P.depth.toFixed(1) + ')</span>'
+    + '<br><span style="color:var(--navy-400)">깊이를 0으로 두면 GBOI 생쥐와 같은 조사 조건입니다. '
+    + '1 mm 더 깊으면 10 %, 2 mm 면 1 % 만 닿습니다.</span>';
+}
+
 /* 이식량 1배가 내는 분비 속도 — 환산 방식에 따라 다르다 */
 function baseRate(){ return P.scale === 'wt' ? R_MOUSE_WT : R_MOUSE_BSA; }
 /* R_max 는 더 이상 입력이 아니다. 이식량 × 1배 기준값 으로 계산한다. */
@@ -2249,6 +2303,8 @@ function wireFields(){
       if (f.id === 'W') syncBasal();
       if (f.id === 'dose' || f.id === 'ldur') showRule();
       if (f.id === 'implant'){ syncRmax(); showRule(); }
+      if (f.id === 't95') syncTau();
+      if (f.id === 'lsrc' || f.id === 'depth') syncLight();
       if (!f.live){ resetSim(); rebuildAxis(); }
       SIM.dirty = true;
     });
@@ -2269,7 +2325,7 @@ function wireFields(){
     P.scale = b.dataset.scale;
     syncRmax(); showRule(); SIM.dirty = true;
   });
-  syncRmax();
+  syncRmax(); syncTau(); syncLight();
 }
 function rebuildAxis(){
   cG.options.scales.x.max = P.T; cI.options.scales.x.max = P.T;
