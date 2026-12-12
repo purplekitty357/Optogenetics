@@ -327,6 +327,8 @@ table.truth tr.hit td{background:var(--ok-soft);font-weight:600;color:var(--ok)}
 .chartcard h4 .key em>span{color:var(--navy-500)}
 .chartcard h4 .key em.d i{border-radius:0;
   background:repeating-linear-gradient(to right,currentColor 0 4px,transparent 4px 7px)}
+.chartcard h4 .key em.band i{height:9px;border-radius:2px;
+  background:rgba(26,127,208,.16);border:1px dashed rgba(26,127,208,.45)}
 .chartbox{position:relative;width:100%;height:252px}
 .chartbox canvas{display:block;width:100%;height:100%}
 
@@ -962,6 +964,7 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
             <h4>혈당
               <span class="key">
                 <em style="color:var(--opto)"><i></i><span>광유전학</span></em>
+                <em class="band"><i></i><span>τ 30~90분 범위</span></em>
                 <em style="color:var(--inject)"><i></i><span>주사</span></em>
                 <em class="d" style="color:var(--navy-300)"><i></i><span>기저만</span></em>
               </span>
@@ -1127,13 +1130,20 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
         이것은 비교를 공정하게 만드는 규칙이지 분비 속도의 측정값이 아닙니다.
         실제로 들어간 양은 지연 τ 때문에 규칙값보다 적으며, 비교표 아래에 두 방식의 누적 유입량을
         계산해 표시합니다.</li>
-      <li><b>발현·합성 지연 τ (기본 45분)</b> — 대체할 값이 <b>존재하지 않습니다.</b> 전사 유도형
-        시스템에서 혈중 인슐린이 최고에 이르는 시간을 보고한 연구를 찾지 못했고, 논문에 적힌 수치는
+      <li><b>발현·합성 지연 τ (기본 45분)</b> — <b>직접 측정한 값은 존재하지 않습니다.</b> 전사 유도형
+        시스템에서 혈중 인슐린이 최고에 이르는 시간을 보고한 연구가 없고, 논문에 적힌 수치는
         모두 <b>조사 시간</b>(GBOI 생쥐 15분, IPGTT 120분, REDLIP 30분)이거나 <b>측정 시점</b>(GBOI·REDMAP 24시간)
-        입니다. LightOn/GAVPO의 반감기 약 2시간은 <b>전사인자의 반감기</b>이지 인슐린 분비의 반감기가 아니며,
-        세포 배양 값입니다. 따라서 τ는 영구적인 <b>단순화 가정</b>이고, 광유전학 곡선의 모양은 사실상
-        이 값이 정합니다. FAID의 "조사 후 2시간 이내", GLOW의 "60~120분 내 회복"은 다른 시스템·다른 종의
-        결과라 τ의 근거가 아니라 크기 감각을 위한 참고일 뿐입니다.</li>
+        입니다. LightOn/GAVPO의 반감기 약 2시간은 <b>전사인자의 반감기</b>이지 인슐린 분비의 반감기가 아닙니다.
+        <br>다만 값을 특정할 수는 없어도 <b>범위는 좁힐 수 있습니다.</b> τ가 나타내는 것은 유전자 발현부터
+        단백질이 만들어지기까지의 <b>세포 수준 시간</b>이고, GBOI의 설계 세포는 HEK293T, 즉 <b>사람 세포주</b>이므로
+        세포 배양에서 잰 발현 시간대를 그대로 참고할 수 있습니다(종을 건너뛰지 않습니다).
+        LuminON은 mRNA와 단백질이 모두 <b>2시간 이내</b>, SOS는 세포에서 <b>2시간에 전사 20배 이상</b>,
+        Ye 2011은 <b>3시간 조사로 최대 발현</b>에 이릅니다. 1차 지연에서 2시간을 "거의 완료"(2τ~3τ)로 보면
+        τ ≈ 40~60분, 3시간까지 넓게 잡으면 90분이 상한이 됩니다. 기본값 45분은 이 범위 안에 있고,
+        그래프의 <b>연한 띠가 τ 30~90분 범위</b>를 그린 것입니다.
+        <br>이 범위는 <b>같은 종류 시스템의 세포 수준 발현 시간대</b>이지 GBOI를 측정한 값이 아니며,
+        만들어진 인슐린이 분비되어 혈중에 나타나기까지의 시간은 여기에 포함되어 있지 않습니다.
+        그래서 τ는 여전히 <b>가정값</b>입니다.</li>
       <li><b>가역성 — 빛 OFF 시 분비 중단</b> — 근거는 FAID의 "조사 중단 후 24시간 내 분비 없음"과
         GLOW의 완전 가역성입니다. 다만 <b>시뮬레이터에서 τ에 따라 서서히 꺼지도록 단순화한 것은 가정</b>입니다.
         이미 혈액에 들어간 인슐린은 k_e로 따로 소거됩니다.</li>
@@ -1211,6 +1221,44 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
       <li><b>임상 도구가 아닙니다</b> — 실제 환자의 혈당 변화를 예측하거나 치료 효과를 검증하는
         도구가 아니라, 원리를 이해하기 위한 교육용 모델입니다.</li>
     </ul>
+  </details>
+
+  <details>
+    <summary>τ 민감도 분석 — 결론이 τ에 얼마나 기대고 있는가</summary>
+    <p style="font-size:12.5px;color:var(--navy-500)">τ를 측정할 수 없으므로, 숫자를 고르는 대신
+      <b>τ를 바꿔 가며 결과가 얼마나 달라지는지</b>를 그대로 적습니다. 기본 시나리오(70 kg,
+      초기 10 mmol/L, 탄수화물 60 g, 조사 30~150분, R_max 21 mU/min)에서 τ만 바꾼 결과입니다.</p>
+    <table class="data">
+      <tr><th>τ</th><th>최고 혈당</th><th>최저 혈당</th><th>목표 6 도달</th><th>360분 값</th></tr>
+      <tr><td>15분</td><td>13.76</td><td>6.86</td><td>미도달</td><td>7.19</td></tr>
+      <tr><td>30분</td><td>14.64</td><td>5.66</td><td>224분</td><td>5.76</td></tr>
+      <tr><td><b>45분 (기본)</b></td><td><b>15.24</b></td><td><b>5.34</b></td><td><b>242분</b></td><td><b>5.35</b></td></tr>
+      <tr><td>60분</td><td>15.70</td><td>5.18</td><td>263분</td><td>5.18</td></tr>
+      <tr><td>90분</td><td>16.38</td><td>5.28</td><td>303분</td><td>5.28</td></tr>
+      <tr><td>120분</td><td>16.85</td><td>5.66</td><td>338분</td><td>5.66</td></tr>
+    </table>
+    <div class="note" style="margin-top:14px">
+      <b>읽는 법</b> — 같은 조건의 인슐린 주사는 최고 13.84, 목표 6 도달 272분입니다.
+      τ가 30분이면 광유전학이 주사보다 빨리 목표에 닿고, τ가 90분이면 늦게 닿으며,
+      τ가 15분이면 혈당이 애초에 많이 오르지 않아 비교 자체가 달라집니다.
+      즉 <b>τ를 모르면 두 방식의 우열을 말할 수 없습니다.</b>
+      이 시뮬레이터가 "어느 쪽이 낫다"가 아니라 "경로와 시점이 다르면 곡선이 어떻게 달라지는가"를
+      보여주는 도구인 이유가 여기에 있습니다.
+    </div>
+    <h4 style="margin-top:18px">τ만의 몫은 얼마인가</h4>
+    <p style="font-size:12.5px;color:var(--navy-500)">빛을 켠 뒤 혈당이 내려가기까지 걸리는 시간은
+      τ만으로 정해지지 않습니다. 인슐린이 분포하고(k_e), 작용 상태 x1·x2·x3가 쌓이고(k_a1 = 0.006 min⁻¹),
+      포도당이 구획 사이를 옮겨 가는(k12) 시간이 이미 들어 있습니다. 식사 없이 16 mmol/L에서 출발해
+      빛을 켜고 6.0에 닿는 시각을 재면:</p>
+    <div class="eq">τ ≈ 0   →  82분      (R_max 21 mU/min 고정)
+τ = 30  →  106분
+τ = 45  →  116분
+τ = 90  →  140분
+τ = 120 →  153분</div>
+    <p style="font-size:12.5px;color:var(--navy-500)">τ를 0으로 두어도 82분이 걸립니다. τ를 45분에서
+      120분으로 2.7배 늘려도 전체 시간은 116분에서 153분으로 1.3배 늘 뿐입니다. 즉 <b>τ의 불확실성은
+      결과에 영향을 주지만, 곡선의 시간 규모를 혼자 정하지는 않습니다.</b>
+      (82분이라는 값은 R_max를 21로 고정했을 때이며, R_max를 키우면 함께 짧아집니다.)</p>
   </details>
 
   <details>
@@ -1464,6 +1512,8 @@ const G_HYPO   = 3.3;     // mmol/L  저혈당 기준
 const F01C_KNEE = 4.5;    // mmol/L  F01c 보정 기준
 
 const MW_GLU = 180;       // g/mol   포도당 분자량 — g 입력을 mmol로 바꿀 때만 사용
+const TAU_LO = 30;        // min     τ 불확실 범위 하한 — 문헌이 좁혀 주는 한계
+const TAU_HI = 90;        // min     τ 불확실 범위 상한
 const DT = 1;             // min     시간 간격
 const MGDL = 18.0182;     // mmol/L → mg/dL 환산 (단위 변환일 뿐 모델값 아님)
 
@@ -1589,7 +1639,7 @@ const P = {
 
 const SIM = {
   running: false, started: false, t: 0,
-  A: null, B: null, Z: null,
+  A: null, B: null, Z: null, Alo: null, Ahi: null,
   light: false, schedInjDone: false, pendingBolus: 0,
   injTimes: [], lightOnAt: null, optoStartAt: null,
   hist: null, dirty: true, lastInjT: null,
@@ -1598,12 +1648,14 @@ const SIM = {
 
 function blankHist(T) {
   const n = T + 1, mk = () => new Array(n).fill(null);
-  return { GA: mk(), GB: mk(), GZ: mk(), IA: mk(), IB: mk(), IZ: mk() };
+  return { GA: mk(), GB: mk(), GZ: mk(), IA: mk(), IB: mk(), IZ: mk(),
+           GAlo: mk(), GAhi: mk() };
 }
 
 function resetSim() {
   SIM.running = false; SIM.started = false; SIM.t = 0;
   SIM.A = initState(P); SIM.B = initState(P); SIM.Z = initState(P);
+  SIM.Alo = initState(P); SIM.Ahi = initState(P);
   SIM.light = false; SIM.schedInjDone = false; SIM.pendingBolus = 0;
   SIM.injTimes = []; SIM.lightOnAt = null; SIM.optoStartAt = null;
   SIM.lastInjT = null;
@@ -1619,6 +1671,7 @@ function record() {
   h.GA[i] = glucoseOf(SIM.A, P); h.IA[i] = SIM.A.I;
   h.GB[i] = glucoseOf(SIM.B, P); h.IB[i] = SIM.B.I;
   h.GZ[i] = glucoseOf(SIM.Z, P); h.IZ[i] = SIM.Z.I;
+  h.GAlo[i] = glucoseOf(SIM.Alo, P); h.GAhi[i] = glucoseOf(SIM.Ahi, P);
 }
 
 function setLight(on) {
@@ -1657,6 +1710,11 @@ function stepOnce() {
   SIM.A = step(SIM.A, P, t, { light: SIM.light, bolusMU: 0,     useOpto: true  });
   SIM.B = step(SIM.B, P, t, { light: false,     bolusMU: bolus, useOpto: false });
   SIM.Z = step(SIM.Z, P, t, { light: false,     bolusMU: 0,     useOpto: false });
+  /* τ 불확실 범위 — 같은 설정에서 τ 만 바꾼 두 경로. 밴드로만 쓴다. */
+  SIM.Alo = step(SIM.Alo, Object.assign({}, P, { tau: TAU_LO }), t,
+                 { light: SIM.light, bolusMU: 0, useOpto: true });
+  SIM.Ahi = step(SIM.Ahi, Object.assign({}, P, { tau: TAU_HI }), t,
+                 { light: SIM.light, bolusMU: 0, useOpto: true });
 
   /* 기저를 뺀 순수 추가 인슐린 유입량. A의 피하 경로는 Z와 완전히 같으므로
      차이는 R 그대로이고, B의 차이는 볼루스가 만든 몫이다. */
@@ -1749,6 +1807,7 @@ function axisOpts(yTitle, refs){
       tooltip:{backgroundColor:'#11294a', padding:10, cornerRadius:6, borderWidth:0,
         titleFont:{size:11.5, weight:'600'}, bodyFont:{size:11.5}, bodySpacing:4,
         boxWidth:8, boxHeight:8, boxPadding:4,
+        filter:(it)=> !/^τ /.test(it.dataset.label || ''),
         callbacks:{ title:(it)=> it[0].parsed.x + '분' }}
     }
   };
@@ -1757,15 +1816,23 @@ function series(label, color, dashed){
   return { label, data:[], borderColor:color, backgroundColor:color,
            borderDash: dashed ? [5,4] : [], borderWidth: dashed ? 1.8 : 2 };
 }
+/* τ 범위 밴드 — 선은 거의 보이지 않게 두고 두 선 사이만 옅게 채운다 */
+function bandSeries(label){
+  return { label, data:[], borderColor:'rgba(26,127,208,.26)', borderWidth:1,
+           borderDash:[3,3], backgroundColor:'rgba(26,127,208,.10)',
+           fill:false, pointRadius:0, tension:0 };
+}
 function buildCharts(){
   const mk = (id, yTitle, refs) => new Chart($(id), {
     type:'line',
-    data:{ datasets:[ series('광유전학', COL.opto, false),
+    data:{ datasets:[ bandSeries('τ 30분'), bandSeries('τ 90분'),
+                      series('광유전학', COL.opto, false),
                       series('인슐린 주사', COL.inject, false),
                       series('기저 인슐린만', COL.base, true) ] },
     options: axisOpts(yTitle, refs)
   });
   cG = mk('cG', '혈당 (mmol/L)', true);
+  cG.data.datasets[0].fill = '+1';      // 0번과 1번 사이를 채운다
   cI = mk('cI', '혈중 인슐린 (mU/L)', false);
 }
 
@@ -1777,12 +1844,15 @@ function pts(arr){
 }
 function pushCharts(){
   const h = SIM.hist, showA = LAB.mode !== 'B', showB = LAB.mode !== 'A';
-  cG.data.datasets[0].data = showA ? pts(h.GA) : [];
-  cG.data.datasets[1].data = showB ? pts(h.GB) : [];
-  cG.data.datasets[2].data = pts(h.GZ);
-  cI.data.datasets[0].data = showA ? pts(h.IA) : [];
-  cI.data.datasets[1].data = showB ? pts(h.IB) : [];
-  cI.data.datasets[2].data = pts(h.IZ);
+  cG.data.datasets[0].data = showA ? pts(h.GAlo) : [];
+  cG.data.datasets[1].data = showA ? pts(h.GAhi) : [];
+  cG.data.datasets[2].data = showA ? pts(h.GA) : [];
+  cG.data.datasets[3].data = showB ? pts(h.GB) : [];
+  cG.data.datasets[4].data = pts(h.GZ);
+  cI.data.datasets[0].data = []; cI.data.datasets[1].data = [];
+  cI.data.datasets[2].data = showA ? pts(h.IA) : [];
+  cI.data.datasets[3].data = showB ? pts(h.IB) : [];
+  cI.data.datasets[4].data = pts(h.IZ);
   cG.options.scales.x.max = P.T; cI.options.scales.x.max = P.T;
   cG.update('none'); cI.update('none');
 }
