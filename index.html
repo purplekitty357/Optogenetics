@@ -260,6 +260,7 @@ table.truth tr.hit td{background:var(--ok-soft);font-weight:600;color:var(--ok)}
   font-size:12.5px;line-height:1.78;color:var(--navy-600)}
 .mech2>div.a{background:var(--opto-soft);border-color:var(--opto-line)}
 .mech2>div.b{background:var(--insulin-soft);border-color:#c9e5e1}
+.mech2>div.c{background:var(--paper-2)}
 .mech2 h4{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
 .mech2 b{color:var(--navy-800)}
 <style>
@@ -767,6 +768,40 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
       빛 단독으로는 켜지지 않는다는 점이 <b>저혈당을 막는 안전 장치</b>라는 것이 논문의 설계 의도입니다.
     </div>
     <div class="src">Li et al., <i>Front Bioeng Biotechnol</i> 11:1052607 (2023) — 서론 및 논의</div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <h3>빛을 받는 단백질도 한 종류가 아닙니다</h3>
+    <p style="font-size:12.5px;line-height:1.8;color:var(--navy-500);margin-bottom:14px">
+      광유전학 하면 보통 <b>채널로돕신</b>을 떠올립니다. 그런데 이 연구가 쓰는 것은 채널로돕신이
+      아닙니다. 둘 다 청색광을 받지만 <b>하는 일이 전혀 다릅니다.</b></p>
+    <div class="mech2">
+      <div class="c">
+        <h4>채널로돕신 (ChR2) <span class="chip chip-soft">광유전학의 대표 사례</span></h4>
+        녹조류에서 온 단백질로, 세포막을 가로지르는 <b>이온 통로</b>입니다. 통로 안에 <b>레티날</b>이라는
+        색소가 들어 있어, 청색광을 받으면 레티날의 모양이 바뀌면서 <b>통로가 열립니다.</b>
+        이온이 흘러 들어오면 신경세포가 <b>밀리초 단위로</b> 흥분합니다. "빛으로 뇌를 켠다"는
+        실험들이 이 계열이고, 흡수 파장도 약 470 nm 청색광입니다.
+        <br><span class="src" style="display:block">이 시뮬레이터에는 쓰이지 않습니다.
+        광유전학이 무엇인지 보여 주기 위한 <b>참고용</b>입니다.</span>
+      </div>
+      <div class="a">
+        <h4>LOV 도메인 <span class="chip chip-opto">이 연구가 쓰는 쪽</span></h4>
+        식물·곰팡이의 <b>빛 감지 조각</b>으로, 통로가 아니라 <b>스위치</b>입니다. 안에
+        <b>플라빈(FMN)</b>이 들어 있어, 청색광을 받으면 플라빈과 단백질 사이에 결합이 생기고
+        단백질의 모양이 바뀝니다. 그 변화가 <b>다른 단백질과 들러붙게</b> 만들고, 붙어서 완성된
+        전사인자가 유전자를 켭니다. 그래서 반응이 <b>시간 단위</b>입니다.
+        GBOI의 <b>LOV–VP16 / GI–Gal4</b> 구성이 바로 이 방식입니다.
+      </div>
+    </div>
+    <div class="note" style="margin-top:14px">
+      <b>그래서 "광유전학은 빠르다"는 인상을 이 시뮬레이터에 가져오면 안 됩니다.</b>
+      채널로돕신은 통로를 열어 세포를 <b>즉시</b> 흥분시키지만, LOV 계열은 <b>유전자를 켜는</b>
+      스위치라 인슐린이 새로 만들어질 때까지 기다려야 합니다. 빛을 켠다고 인슐린이 즉시
+      쏟아지지 않는 이유가 여기에 있습니다.
+      <br>색소도 다릅니다 — 채널로돕신은 <b>레티날</b>, LOV는 <b>플라빈</b>을 씁니다. 색소가 다르면
+      반응하는 파장과 속도가 달라지므로, <b>한쪽에서 나온 수치를 다른 쪽에 가져다 쓸 수 없습니다.</b>
+    </div>
   </div>
 
   <div class="panel" style="margin-top:16px">
