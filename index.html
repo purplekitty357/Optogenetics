@@ -591,7 +591,7 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
       <div class="step" data-s="2"><div class="n">2</div><h4>포도당 신호 감지</h4>
         <p>이식된 설계 세포의 GIP 프로모터가 포도당 의존적으로 활성화됩니다.</p></div>
       <div class="step" data-s="3"><div class="n">3</div><h4>청색광 조사</h4>
-        <p>외부 광원이 피부를 통해 청색광을 보냅니다.</p></div>
+        <p>외부 광원이 피부를 통해 청색광을 보냅니다. 청색광은 조직을 0.5~1 mm만 통과합니다.</p></div>
       <div class="step" data-s="4"><div class="n">4</div><h4>AND 게이트 통과</h4>
         <p>빛과 포도당 신호가 함께 있어야 인슐린 유전자 발현이 유도됩니다.</p></div>
       <div class="step" data-s="5"><div class="n">5</div><h4>합성·분비</h4>
@@ -763,8 +763,13 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
         <div class="field">
           <div class="top"><span class="nm">광 세기</span><span class="vv" id="v-lint">100 %</span></div>
           <input type="range" id="i-lint" min="0" max="100" step="5" value="100">
-          <div class="hint">최대 분비 속도에 곱해지는 비율입니다.
-            <span class="assume">가정값</span></div>
+          <div class="hint">최대 분비 속도에 <b>비례해서</b> 곱해지는 비율입니다.
+            <span class="assume">가정값</span>
+            실제 광 세기–분비 관계가 비례한다는 근거는 없습니다. Maharwal 2026은 MIN6 세포에서
+            50 mW/cm²보다 <b>100·200 mW/cm²에서 분비가 더 낮았다</b>고 보고합니다 — 즉 단조 증가가
+            아닙니다. GBOI는 한 가지 세기(1 µmol m⁻²s⁻¹)만 썼고 조사 파장도 명시하지 않아
+            용량–반응 곡선을 그릴 수 없습니다. 그래서 단위가 붙는 mW/cm² 대신 <b>무차원 비율</b>로 두고,
+            비례 관계는 단순화 가정으로 둡니다.</div>
         </div>
 
         <div class="rail-h">AND 게이트</div>
@@ -975,6 +980,7 @@ footer{margin-top:54px;padding:26px 0 0;border-top:1px solid var(--rule);
             <h4>혈중 인슐린
               <span class="key">
                 <em style="color:var(--opto)"><i></i><span>광유전학</span></em>
+                <em class="band"><i></i><span>τ 30~90분 범위</span></em>
                 <em style="color:var(--inject)"><i></i><span>주사</span></em>
                 <em class="d" style="color:var(--navy-300)"><i></i><span>기저만</span></em>
               </span>
@@ -1084,6 +1090,20 @@ F01c = F01 · G / 4.5   (G &lt; 4.5 mmol/L)
       <tr><td>t_maxI</td><td>55 min</td><td>피하 인슐린 흡수 시간 상수</td></tr>
     </table>
     <h4 style="margin-top:18px">코드에서 유도한 값</h4>
+    <p style="font-size:12.5px;color:var(--navy-500)">kb_i 는 표에서 가져오지 않고 Hovorka의 정의
+      S_i = kb_i / ka_i 로 <b>역산</b>합니다. 여러 자료에 kb1·kb2·kb3 = 0.0034 / 0.056 / 0.024 라는
+      값이 돌아다니는데, 같은 자료의 S_i 와 맞지 않고 그대로 넣으면 모델이 성립하지 않습니다.
+      정상상태 x_i = kb_i·I / ka_i 를 기저 인슐린 5.55 mU/L 에서 계산해 비교하면:</p>
+    <table class="data">
+      <tr><th>항목</th><th>역산값 (사용)</th><th>떠도는 값</th></tr>
+      <tr><td>x1 (인슐린 의존 포도당 이동)</td><td>0.0284 min⁻¹ — 시간상수 35분</td>
+        <td>3.14 min⁻¹ — 시간상수 <b>0.3분</b>, 전신 포도당이 수십 초에 사라짐</td></tr>
+      <tr><td>x2 (포도당 제거)</td><td>0.0046 min⁻¹</td><td>5.18 min⁻¹</td></tr>
+      <tr><td>x3 (간 생성 억제, <b>무차원</b>)</td><td>0.289 — EGP를 29 % 억제</td>
+        <td>4.44 — EGP0·(1 − x3) 가 크게 음수가 됨</td></tr>
+    </table>
+    <p style="font-size:12.5px;color:var(--navy-500)">그래서 아래 역산값을 씁니다.
+      이 값들은 "정상상태에서 x_i = S_i · I" 라는 Hovorka의 정의를 그대로 만족합니다.</p>
     <div class="eq">kb_i = ka_i × S_i   (정상상태에서 x_i = S_i · I 이 되도록)
 kb1 = 0.006 × 51.2e-4 = 3.072e-5
 kb2 = 0.060 ×  8.2e-4 = 4.920e-5
@@ -1218,6 +1238,15 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
         동료심사 전 프리프린트 1건(arXiv:2512.05827)뿐이므로, 이는 <b>원래 모델 식이 아니라
         구현상 추가한 조건</b>입니다. x3 = S_IE·I = 1 이 되는 지점, 즉 혈중 인슐린
         <b>19.2 mU/L</b>를 넘으면 작동합니다.</li>
+      <li><b>빛이 피부를 얼마나 통과하는지는 계산하지 않습니다</b> — 이 모델에서 "광 세기"는
+        세포가 실제로 받는 빛의 비율이고, 피부 바깥에서 쬐는 빛이 거기까지 얼마나 도달하는지는
+        다루지 않습니다. 그런데 이것이 청색광 시스템의 가장 큰 물리적 제약입니다. 청색광(약 470 nm)은
+        피부·조직을 <b>0.5~1 mm</b>밖에 통과하지 못하고 1 mm 깊이에서 투과광이 <b>약 90 % 감소</b>합니다
+        (Fekete et al., <i>Sci Rep</i> 2017). 적색광은 2.8~4 mm까지 들어가므로, 적색광 시스템(FAID·REDMAP·REDLIP)이
+        따로 개발된 이유가 여기에 있습니다. GBOI는 털을 민 생쥐 등쪽 피하에 이식하고 케이지 위
+        LED로 조사했으며 "피부 투과 34배"를 보고하지만, 사람 피부 두께에서 같은 조건이 성립한다는
+        뜻은 아닙니다. <b>따라서 이 시뮬레이터의 "광 세기 100 %"는 피부 바깥 광원의 출력이 아니라
+        세포에 도달한 빛을 가리킵니다.</b></li>
       <li><b>임상 도구가 아닙니다</b> — 실제 환자의 혈당 변화를 예측하거나 치료 효과를 검증하는
         도구가 아니라, 원리를 이해하기 위한 교육용 모델입니다.</li>
     </ul>
@@ -1337,6 +1366,11 @@ EGP 절단이 시작되는 지점 — x3 = S_IE·I = 1
         <span class="me">피하 거대캡슐(200 µL)에서 확산만으로는 30분 혈중 인슐린 0.04~0.38 ng/mL,
         60분 혈당 강하 30~57 mg/dL. 가압 시 각각 5.4~7.6 ng/mL, 229~426 mg/dL.
         ※ GBOI는 마이크로캡슐(400 µm)로 표면적/부피 비가 다르고 가압은 보조 장치이므로, 이 수치를 계산에 넣지 않았습니다.</span></div>
+      <div class="ref"><span class="ti">청색광의 조직 투과 한계</span>
+        <span class="me">Fekete et al. <i>Sci Rep</i> 2017 (srep43997)</span>
+        <span class="use">청색광(≈470 nm) 조직 투과 0.5~1 mm · 1 mm 깊이에서 약 90 % 감소 · 적색광 2.8~4 mm — <b>계산 미사용</b></span>
+        <span class="me">이 시뮬레이터의 "광 세기"는 <b>세포에 도달한 빛</b>의 비율이며, 피부 바깥 광원의 출력이 아닙니다.
+        적색광 시스템(FAID·REDMAP·REDLIP)이 따로 개발된 이유가 이 제약입니다.</span></div>
       <div class="ref"><span class="ti">캡슐 내부 확산 지연 — 시험관 관류</span>
         <span class="me"><i>Front Bioeng Biotechnol</i> 10:886483 (2022) · <i>Diabetes</i> 67(12):2640 (2018)</span>
         <span class="use">700 µm 1분 / 1800 µm 3분 이상 · 알지네이트 캡슐화 사람 췌도 1~2분 — <b>계산 미사용</b></span>
@@ -1649,7 +1683,7 @@ const SIM = {
 function blankHist(T) {
   const n = T + 1, mk = () => new Array(n).fill(null);
   return { GA: mk(), GB: mk(), GZ: mk(), IA: mk(), IB: mk(), IZ: mk(),
-           GAlo: mk(), GAhi: mk() };
+           GAlo: mk(), GAhi: mk(), IAlo: mk(), IAhi: mk() };
 }
 
 function resetSim() {
@@ -1672,6 +1706,7 @@ function record() {
   h.GB[i] = glucoseOf(SIM.B, P); h.IB[i] = SIM.B.I;
   h.GZ[i] = glucoseOf(SIM.Z, P); h.IZ[i] = SIM.Z.I;
   h.GAlo[i] = glucoseOf(SIM.Alo, P); h.GAhi[i] = glucoseOf(SIM.Ahi, P);
+  h.IAlo[i] = SIM.Alo.I; h.IAhi[i] = SIM.Ahi.I;
 }
 
 function setLight(on) {
@@ -1834,6 +1869,7 @@ function buildCharts(){
   cG = mk('cG', '혈당 (mmol/L)', true);
   cG.data.datasets[0].fill = '+1';      // 0번과 1번 사이를 채운다
   cI = mk('cI', '혈중 인슐린 (mU/L)', false);
+  cI.data.datasets[0].fill = '+1';
 }
 
 /* 히스토리를 {x,y} 배열로 — 아직 계산되지 않은 구간은 넣지 않는다 */
@@ -1849,7 +1885,8 @@ function pushCharts(){
   cG.data.datasets[2].data = showA ? pts(h.GA) : [];
   cG.data.datasets[3].data = showB ? pts(h.GB) : [];
   cG.data.datasets[4].data = pts(h.GZ);
-  cI.data.datasets[0].data = []; cI.data.datasets[1].data = [];
+  cI.data.datasets[0].data = showA ? pts(h.IAlo) : [];
+  cI.data.datasets[1].data = showA ? pts(h.IAhi) : [];
   cI.data.datasets[2].data = showA ? pts(h.IA) : [];
   cI.data.datasets[3].data = showB ? pts(h.IB) : [];
   cI.data.datasets[4].data = pts(h.IZ);
